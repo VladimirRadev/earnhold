@@ -1,0 +1,64 @@
+// Shared chain setup: deployment addresses, keys, viem clients, ABIs.
+import { readFileSync, existsSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createPublicClient, createWalletClient, http, erc20Abi } from 'viem'
+import { privateKeyToAccount } from 'viem/accounts'
+import { base, baseSepolia } from 'viem/chains'
+
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const json = (p) => JSON.parse(readFileSync(p, 'utf8'))
+
+export const abi = {
+  vault: json(join(ROOT, 'agent/abi/EarnholdVault.json')),
+  desk: json(join(ROOT, 'agent/abi/MockStockDesk.json')),
+  oracle: json(join(ROOT, 'agent/abi/NavMirrorOracle.json')),
+  erc20: erc20Abi,
+}
+
+export const env = {
+  rpcUrl: process.env.RPC_URL ?? 'https://sepolia.base.org',
+  mainnetRpcUrl: process.env.MAINNET_RPC_URL ?? 'https://mainnet.base.org',
+  deployment: process.env.DEPLOYMENT ?? join(ROOT, 'deployments/base-sepolia.json'),
+  activityOut: process.env.ACTIVITY_OUT ?? join(ROOT, 'docs/activity.json'),
+  facilitator: process.env.FACILITATOR ?? 'https://x402.org/facilitator', // "local" = in-process (fork tests)
+  port: Number(process.env.PORT ?? 4021),
+  priceUsd: process.env.NOTE_PRICE ?? '$0.25',
+}
+
+/** Deployment JSON plus the stock config, joined by ticker. */
+export function loadDeployment(path = env.deployment) {
+  const d = json(path)
+  const cfg = json(join(ROOT, 'config/stocks.json')).stocks
+  d.stockList = cfg.map((s) => ({ ...s, mirrorToken: d.stocks[s.ticker].token, oracle: d.stocks[s.ticker].oracle }))
+  return d
+}
+
+/** A key from env (CI secrets: AGENT_KEY, BUYER_KEY, ...) or ~/.config/hackathons/base-stocks-<name>.json (0600). */
+export function loadAccount(name) {
+  const fromEnv = process.env[`${name.toUpperCase()}_KEY`]
+  if (fromEnv) return privateKeyToAccount(fromEnv)
+  const file = join(homedir(), '.config/hackathons', `base-stocks-${name}.json`)
+  if (!existsSync(file)) throw new Error(`no key for ${name}: set ${name.toUpperCase()}_KEY or create ${file}`)
+  return privateKeyToAccount(json(file).private_key)
+}
+
+export function clients(account) {
+  const transport = http(env.rpcUrl)
+  const chain = baseSepolia
+  return {
+    pub: createPublicClient({ chain, transport }),
+    wallet: account ? createWalletClient({ chain, transport, account }) : null,
+    mainnet: createPublicClient({ chain: base, transport: http(env.mainnetRpcUrl), batch: { multicall: true } }),
+  }
+}
+
+/** Sends a contract write, waits for the receipt, throws on revert. Appends the agent's Builder Code if set. */
+export async function send(c, request) {
+  const dataSuffix = process.env.BUILDER_SUFFIX || undefined
+  const hash = await c.wallet.writeContract({ ...request, dataSuffix })
+  const receipt = await c.pub.waitForTransactionReceipt({ hash })
+  if (receipt.status !== 'success') throw new Error(`reverted: ${hash}`)
+  return receipt
+}
