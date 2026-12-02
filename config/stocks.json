@@ -1,0 +1,44 @@
+{
+  "stocks": [
+    {
+      "ticker": "NVDA",
+      "mainnetSymbol": "NVDAc",
+      "name": "NVIDIA Corporation",
+      "mainnetToken": "0xb20000000000000000000078ee7ce2fE4908108C",
+      "mainnetFeed": "0x04689a41629776563E6822F76f2e57D148d28513",
+      "mirrorSymbol": "tNVDAc"
+    },
+    {
+      "ticker": "TSLA",
+      "mainnetSymbol": "TSLAc",
+      "name": "Tesla Inc.",
+      "mainnetToken": "0xb2000000000000000000001e800a7f5189430cD0",
+      "mainnetFeed": "0xFaf869185383a24F8cb00e27BdA6b63B9905DCb4",
+      "mirrorSymbol": "tTSLAc"
+    },
+    {
+      "ticker": "AAPL",
+      "mainnetSymbol": "AAPLc",
+      "name": "Apple Inc.",
+      "mainnetToken": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+      "mainnetFeed": "0x787f13dEa48Db0897CbCDD985de77809D837F988",
+      "mirrorSymbol": "tAAPLc"
+    },
+    {
+      "ticker": "MSFT",
+      "mainnetSymbol": "MSFTc",
+      "name": "Microsoft Corporation",
+      "mainnetToken": "0xB200000000000000000000Ab99cFa739E253872B",
+      "mainnetFeed": "0xeB10A6c9aa7E537aEd766C08c35Dae35B321b18c",
+      "mirrorSymbol": "tMSFTc"
+    },
+    {
+      "ticker": "GOOGL",
+      "mainnetSymbol": "GOOGLc",
+      "name": "Alphabet Inc.",
+      "mainnetToken": "0xb2000000000000000000002D0BA3164cc74f58B7",
+      "mainnetFeed": "0x5bF49E0ffA937CE2FfF033c739aD7C634c4D34F2",
+      "mirrorSymbol": "tGOOGLc"
+    }
+  ]
+}

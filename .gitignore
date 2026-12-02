@@ -5,3 +5,5 @@ node_modules/
 .env
 *.key
 graphify-out/
+broadcast/**/dry-run/
+deployments/fork.json
