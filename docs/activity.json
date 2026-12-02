@@ -1,0 +1,162 @@
+{
+ "events": [
+  {
+   "type": "Mirrored",
+   "tx": "0xd2bd066cf656db57a02b97277021384838f7d8d4426e7a7e21060ab1d2fe2ed8",
+   "block": 66654907,
+   "time": "2026-12-02T23:07:30.000Z",
+   "contract": "0xe9b8faf0905c8920dd4111e110d16a5c73d51d3a",
+   "data": {
+    "roundId": "36893488147419105339",
+    "answer": "15149595185",
+    "updatedAt": "1796245118"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0x950bc352425b02821c29181d0ec02d29912c0d5715e73270f3ad1fe2063a42bc",
+   "block": 66654913,
+   "time": "2026-12-02T23:07:31.000Z",
+   "contract": "0xff9b8d2655179359949d42183e1d6e7f47e4c436",
+   "data": {
+    "roundId": "36893488147419105011",
+    "answer": "42468021274",
+    "updatedAt": "1796245206"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0xadcaeb12a2c2e340d31f9b9550ac912599a0e56a4a97b45c597ae71d6524d259",
+   "block": 66654918,
+   "time": "2026-12-02T23:07:32.000Z",
+   "contract": "0xcf6cf74224b9e970e655bbd55e4551e6db76b333",
+   "data": {
+    "roundId": "36893488147419103893",
+    "answer": "35226305550",
+    "updatedAt": "1796238545"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0xe07b8cc0f3eeb373aab77055de5583a008a7001d89a53c93fe9c89f2963ebb4a",
+   "block": 66654924,
+   "time": "2026-12-02T23:07:33.000Z",
+   "contract": "0x89c1ce4891217bffa69f40b49ac80a34401217a3",
+   "data": {
+    "roundId": "36893488147419104164",
+    "answer": "47531000000",
+    "updatedAt": "1796245308"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0xd2f9376f802ed5db0b4d1ca3b99547dff25cfc1c2ce508c58639ed9a7d6d0a30",
+   "block": 66654929,
+   "time": "2026-12-02T23:07:34.000Z",
+   "contract": "0x7d01d6b71b35a5c9a354799c89d05d7b6774301d",
+   "data": {
+    "roundId": "36893488147419104311",
+    "answer": "29160212715",
+    "updatedAt": "1796243823"
+   }
+  }
+ ],
+ "notes": [],
+ "cycles": [
+  {
+   "at": "2026-12-02T23:07:40.279Z",
+   "sold": [],
+   "research": [
+    {
+     "ticker": "NVDA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0xb1866dc8fdb652f48ce1a0fb53be7be602072fe7a8d59e6ae3715c42c72a775a"
+    },
+    {
+     "ticker": "TSLA",
+     "score": 1,
+     "label": "accumulate within cap",
+     "tradeable": true,
+     "hash": "0x9fea5f06ce514315ad4fd260b7af7667cfb0073d798c647db31766accd52fd6c"
+    },
+    {
+     "ticker": "AAPL",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x820558a70e502e6c266ffeb41403d175dc420d9bf8ebc1c220481c8de1846c03"
+    },
+    {
+     "ticker": "MSFT",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x1c875844e59521a16313a55b96726dc7e35337413480e981cfe8d50c0a71c48a"
+    },
+    {
+     "ticker": "GOOGL",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0xfa970b45450ed49d8412ae8f51c610a07e9171d3929a577e4613b1926235f4ea"
+    }
+   ],
+   "decisions": [
+    {
+     "type": "SaleStopped",
+     "reason": "NVDA: research NVDA: HTTP 402 {\"error\":\"invalid_exact_evm_insufficient_balance\"}"
+    },
+    {
+     "type": "Hold",
+     "reason": "investable 0 USDC is below the 0.05 minimum ticket"
+    }
+   ],
+   "buckets": {
+    "reserve": "0",
+    "investable": "0",
+    "retained": "0",
+    "debt": "0"
+   },
+   "portfolioValue": "0"
+  }
+ ],
+ "updatedAt": "2026-12-02T23:07:40.279Z",
+ "chainId": 84532,
+ "contracts": {
+  "vault": "0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD",
+  "desk": "0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3",
+  "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "owner": "0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031",
+  "agent": "0x1C051e9dA63f25AFB604db454B97B68B8F400732",
+  "vendor": "0xe32Aa460A49D3634AC918D416DdCF95315082d25",
+  "stocks": {
+   "AAPL": {
+    "mainnetFeed": "0x787f13dEa48Db0897CbCDD985de77809D837F988",
+    "oracle": "0xcf6CF74224b9e970e655bBD55e4551e6Db76B333",
+    "token": "0xb2000000000000000000008b867af009CcA6843A"
+   },
+   "GOOGL": {
+    "mainnetFeed": "0x5bF49E0ffA937CE2FfF033c739aD7C634c4D34F2",
+    "oracle": "0x7D01D6B71b35A5C9a354799c89d05d7B6774301d",
+    "token": "0xb200000000000000000000E2fFbFEC0CA51049ce"
+   },
+   "MSFT": {
+    "mainnetFeed": "0xeB10A6c9aa7E537aEd766C08c35Dae35B321b18c",
+    "oracle": "0x89C1cE4891217bFfa69f40B49Ac80a34401217a3",
+    "token": "0xB200000000000000000000cF9e8BdE95905378DB"
+   },
+   "NVDA": {
+    "mainnetFeed": "0x04689a41629776563E6822F76f2e57D148d28513",
+    "oracle": "0xE9b8FaF0905C8920dd4111E110d16A5c73D51D3a",
+    "token": "0xB200000000000000000000d42281C9112FAe15B5"
+   },
+   "TSLA": {
+    "mainnetFeed": "0xFaf869185383a24F8cb00e27BdA6b63B9905DCb4",
+    "oracle": "0xFF9b8D2655179359949d42183e1D6E7F47E4c436",
+    "token": "0xb2000000000000000000005140976c5ae9998f71"
+   }
+  }
+ }
+}

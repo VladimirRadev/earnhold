@@ -176,7 +176,7 @@ async function render(act) {
       `4. The rest is retained profit`,
     ].map((s, i) => `${i ? '<span class="arrow">→</span>' : ''}<span class="step">${s}</span>`).join('')
     $('mandate').innerHTML = [
-      ['Eligibility', attested ? `<span class="ok">Owner attested non-US eligibility</span> on ${new Date(Number(attestedAt) * 1000).toISOString().slice(0, 10)}` : '<span class="bad">Not attested: no purchases allowed</span>'],
+      ['Eligibility', attested ? `<span class="ok">Owner attested non-US eligibility</span> on ${new Date(Number(attestedAt) * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC` : '<span class="bad">Not attested: no purchases allowed</span>'],
       ['Per-stock weight cap', `${(holdings[0]?.[4] ?? 0) / 100} % of the investment portfolio`],
       ['Max per trade', usd(u6(m.maxTradeUsdc))],
       ['Max price vs NAV', `${m.maxSlippageBps / 100} %`],
