@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createPublicClient, createWalletClient, http, erc20Abi } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { base, baseSepolia } from 'viem/chains'
+import { Attribution } from 'ox/erc8021'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'))
@@ -54,9 +55,13 @@ export function clients(account) {
   }
 }
 
-/** Sends a contract write, waits for the receipt, throws on revert. Appends the agent's Builder Code if set. */
+// ERC-8021 attribution: every agent transaction carries its Base Builder Code (config/builder-code.json).
+const codeFile = join(ROOT, 'config/builder-code.json')
+export const builderSuffix = existsSync(codeFile) ? Attribution.toDataSuffix({ codes: [json(codeFile).builderCode] }) : undefined
+
+/** Sends a contract write with the Builder Code suffix, waits for the receipt, throws on revert. */
 export async function send(c, request) {
-  const dataSuffix = process.env.BUILDER_SUFFIX || undefined
+  const dataSuffix = builderSuffix
   const hash = await c.wallet.writeContract({ ...request, dataSuffix })
   const receipt = await c.pub.waitForTransactionReceipt({ hash })
   if (receipt.status !== 'success') throw new Error(`reverted: ${hash}`)

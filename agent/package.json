@@ -2,7 +2,9 @@
   "name": "earnhold-agent",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "cycle": "node run.mjs",
     "seller": "node seller.mjs",
@@ -14,6 +16,7 @@
     "@x402/express": "2.31.0",
     "@x402/fetch": "2.31.0",
     "express": "5.3.0",
+    "ox": "0.14.67",
     "viem": "2.58.0"
   }
 }
