@@ -6,6 +6,7 @@ import {IERC20, INavFeed, IStockVenue} from "../src/Interfaces.sol";
 import {NavMirrorOracle} from "../src/NavMirrorOracle.sol";
 import {MockStockDesk} from "../src/MockStockDesk.sol";
 import {EarnholdVault} from "../src/EarnholdVault.sol";
+import {CreditPool} from "../src/CreditPool.sol";
 
 interface IB20Factory {
     function createB20(uint8 variant, bytes32 salt, bytes calldata params, bytes[] calldata initCalls)
@@ -55,6 +56,7 @@ abstract contract Fixture is Test {
     NavMirrorOracle internal oTsla;
     MockStockDesk internal desk;
     EarnholdVault internal vault;
+    CreditPool internal pool;
     address internal nvda;
     address internal tsla;
 
@@ -78,7 +80,11 @@ abstract contract Fixture is Test {
         vault.setStock(tsla, oTsla, 4_000, true);
         vault.setPayee(payee, true);
         vault.attestEligibleNonUS();
+        pool = new CreditPool(USDC, owner, 1_000); // 10 % a year
+        pool.setCreditLimit(address(vault), 50e6);
+        vault.setCreditPool(pool);
         vm.stopPrank();
+        deal(address(USDC), address(pool), 100e6); // test lender liquidity
 
         deal(address(USDC), address(desk), 1_000e6); // desk liquidity for buy-backs
     }
@@ -86,12 +92,16 @@ abstract contract Fixture is Test {
     function defaultMandate() internal pure returns (EarnholdVault.Mandate memory) {
         return EarnholdVault.Mandate({
             reserveTarget: 5e6,
+            reserveFloor: 2e6,
             repayShareBps: 3_000,
             investShareBps: 5_000,
             maxTradeUsdc: 2e6,
             maxSlippageBps: 100,
             maxOracleAge: 26 hours,
-            dailyExpenseCap: 1e6
+            dailyExpenseCap: 1e6,
+            maxBorrowLtvBps: 3_000,
+            deleverageLtvBps: 4_500,
+            liquidationLtvBps: 6_000
         });
     }
 

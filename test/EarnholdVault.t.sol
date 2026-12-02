@@ -24,6 +24,7 @@ contract MockCreditPool is ICreditPool {
         usdc.transferFrom(msg.sender, address(this), amount);
         debt -= amount;
     }
+    function draw(uint256) external {}
 }
 
 /// Test double: a venue that calls back into the vault during a trade.
