@@ -1,0 +1,48 @@
+# Runs one Earnhold cycle every 3 hours on Base Sepolia and publishes the dashboard with its history.
+# The history (activity.json) is carried forward from the last published Pages site, so cycles add no commits.
+# Secrets: AGENT_KEY, BUYER_KEY (testnet throwaway keys only).
+name: earnhold-agent
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: earnhold-agent
+  cancel-in-progress: false
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: agent/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: agent
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Carry the published history forward
+        run: |
+          mkdir -p site && cp -r docs/. site/
+          curl -fsS "${{ steps.pages.outputs.base_url }}/activity.json" -o site/activity.json || echo "no published history yet"
+      - name: Agent cycle
+        run: node agent/run.mjs
+        env:
+          AGENT_KEY: ${{ secrets.AGENT_KEY }}
+          BUYER_KEY: ${{ secrets.BUYER_KEY }}
+          ACTIVITY_OUT: site/activity.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
