@@ -1,0 +1,20 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+optimizer = true
+optimizer_runs = 200
+# Base native precompiles (B20 factory, PolicyRegistry). Denim is live on Base Sepolia since 2026-10-21.
+hardfork = "base:Denim"
+# B20 variants are gated by the live ActivationRegistry, so every test runs on a Base Sepolia fork.
+eth_rpc_url = "https://sepolia.base.org"
+fs_permissions = [{ access = "read-write", path = "./deployments" }]
+
+[rpc_endpoints]
+base_sepolia = "https://sepolia.base.org"
+
+[fuzz]
+runs = 64
