@@ -7,3 +7,5 @@ node_modules/
 graphify-out/
 broadcast/**/dry-run/
 deployments/fork.json
+broadcast/**/run-[0-9]*.json
+broadcast/**/*.lock
