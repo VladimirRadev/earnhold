@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earnhold</title>
+<meta name="description" content="A research agent that earns USDC over x402 and keeps a balance sheet onchain: reserve first, stocks only inside its mandate.">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #14171f; --muted: #5b6372; --line: #e3e6ec;
+    --accent: #0052ff; --ok: #12805c; --warn: #b25e09; --bad: #c0362c; --chip: #eef2ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1016; --panel: #151a22; --ink: #e8ebf1; --muted: #9aa3b2; --line: #262d39;
+      --accent: #5b8cff; --ok: #3fbf8f; --warn: #e0a046; --bad: #ef6b60; --chip: #1c2433; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  header p { margin: 4px 0 0; color: var(--muted); max-width: 720px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .badge { background: var(--chip); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+  .notice { margin: 16px 0 24px; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--panel); border-radius: 8px; font-size: 14px; color: var(--muted); }
+  h2 { font-size: 17px; margin: 28px 0 10px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .card .k { color: var(--muted); font-size: 13px; }
+  .card .v { font-size: 24px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .card .s { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; }
+  .flow span.step { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .flow span.arrow { color: var(--muted); }
+  .table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { position: relative; width: 120px; height: 8px; background: var(--line); border-radius: 4px; display: inline-block; vertical-align: middle; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; }
+  .bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  ul.feed { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  ul.feed li { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: baseline; }
+  ul.feed li:last-child { border-bottom: 0; }
+  ul.feed time { color: var(--muted); font-size: 12px; min-width: 112px; font-variant-numeric: tabular-nums; }
+  ul.feed .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: var(--chip); margin-right: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .tag.refused { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+  .tag.invested { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-size: 14px; }
+  dl.kv dt { color: var(--muted); } dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  .empty { color: var(--muted); padding: 14px; }
+  @media (max-width: 560px) { ul.feed li { flex-direction: column; gap: 2px; } dl.kv { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Earnhold</h1>
+    <p>A research agent with a balance sheet. It sells stock research for USDC over x402, books every payment through a fixed waterfall onchain, keeps a reserve it can never invest, and buys tokenized stocks only inside its owner's mandate.</p>
+    <div class="badges"><span class="badge">Base Sepolia testnet</span><span class="badge">B20 stock mirrors priced by Coinbase mainnet NAV feeds</span><span class="badge" id="updated">loading…</span></div>
+  </header>
+
+  <div class="notice">Read-only page: no wallet connection and no trading for anyone. Earnhold's own treasury is the only buyer of stock tokens; customers buy research text. Research is educational, not investment advice, and not for US persons. The test tokens have no value, are not issued by Coinbase and give no shareholder rights. The stock desk is a disclosed simulation that trades at the mirrored NAV.</div>
+
+  <h2>Balance sheet</h2>
+  <div class="grid" id="buckets"></div>
+
+  <h2>How each payment is split</h2>
+  <div class="flow" id="flow"></div>
+
+  <h2>Stock treasury</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Stock</th><th class="num">Units</th><th class="num">Share units</th><th class="num">NAV</th><th>Price age</th><th class="num">Value</th><th>Weight vs cap</th><th>Research</th></tr></thead>
+    <tbody id="holdings"><tr><td colspan="8" class="empty">loading…</td></tr></tbody>
+  </table></div>
+
+  <h2>Mandate (enforced by the vault contract)</h2>
+  <dl class="kv" id="mandate"></dl>
+
+  <h2>Agent decisions</h2>
+  <ul class="feed" id="decisions"><li class="empty">loading…</li></ul>
+
+  <h2>Onchain activity</h2>
+  <ul class="feed" id="events"><li class="empty">loading…</li></ul>
+
+  <h2>Research sold</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>Stock</th><th>Opinion</th><th class="num">Paid</th><th>Note hash</th><th>Payment</th></tr></thead>
+    <tbody id="notes"></tbody>
+  </table></div>
+
+  <footer id="footer"></footer>
+</main>
+<script type="module">
+import { createPublicClient, http, parseAbi, formatUnits } from 'https://cdn.jsdelivr.net/npm/viem@2.58.0/+esm'
+import { baseSepolia } from 'https://cdn.jsdelivr.net/npm/viem@2.58.0/chains/+esm'
+
+const SCAN = 'https://sepolia.basescan.org'
+const $ = (id) => document.getElementById(id)
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`
+const addr = (a) => `<a class="mono" href="${SCAN}/address/${a}" target="_blank" rel="noopener">${short(a)}</a>`
+const txl = (h, label = short(h)) => `<a class="mono" href="${SCAN}/tx/${h}" target="_blank" rel="noopener">${label}</a>`
+const usd = (x) => `${Number(x).toFixed(Number(x) < 1 ? 4 : 2)} USDC`
+const u6 = (x) => formatUnits(x, 6)
+const when = (iso) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+const ago = (sec) => sec < 3600 ? `${Math.round(sec / 60)} min` : `${(sec / 3600).toFixed(1)} h`
+
+const vaultAbi = parseAbi([
+  'function buckets() view returns (uint256,uint256,uint256,uint256)',
+  'function mandate() view returns ((uint128 reserveTarget,uint16 repayShareBps,uint16 investShareBps,uint128 maxTradeUsdc,uint16 maxSlippageBps,uint32 maxOracleAge,uint128 dailyExpenseCap))',
+  'function holding(address) view returns (uint256 units,uint256 shareUnits,uint256 valueUsdc,uint256 weightBps,uint16 maxWeightBps,uint256 priceUpdatedAt)',
+  'function portfolioValue() view returns (uint256)',
+  'function attested() view returns (bool)',
+  'function attestedAt() view returns (uint256)',
+])
+const oracleAbi = parseAbi(['function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)', 'function simulated() view returns (bool)'])
+
+const act = await fetch('activity.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+if (!act) {
+  $('updated').textContent = 'no agent history published yet'
+  for (const id of ['holdings', 'decisions', 'events']) $(id).innerHTML = '<li class="empty">The agent has not run yet.</li>'
+} else {
+  render(act)
+}
+
+async function render(act) {
+  $('updated').textContent = `agent last ran ${when(act.updatedAt)}`
+  const C = act.contracts
+  const pub = createPublicClient({ chain: baseSepolia, transport: http('https://sepolia.base.org') })
+  const V = { address: C.vault, abi: vaultAbi }
+  const tickers = Object.keys(C.stocks)
+  const latestResearch = act.cycles.at(-1)?.research ?? []
+
+  let live = true
+  let buckets, mandate, attested, attestedAt, portfolio, holdings, navs
+  try {
+    ;[buckets, mandate, attested, attestedAt, portfolio] = await Promise.all(
+      ['buckets', 'mandate', 'attested', 'attestedAt', 'portfolioValue'].map((functionName) => pub.readContract({ ...V, functionName })))
+    holdings = await Promise.all(tickers.map((t) => pub.readContract({ ...V, functionName: 'holding', args: [C.stocks[t].token] })))
+    navs = await Promise.all(tickers.map((t) => Promise.all([
+      pub.readContract({ address: C.stocks[t].oracle, abi: oracleAbi, functionName: 'latestRoundData' }),
+      pub.readContract({ address: C.stocks[t].oracle, abi: oracleAbi, functionName: 'simulated' }),
+    ])))
+  } catch (e) {
+    live = false
+  }
+
+  // Balance sheet (live chain, or the last snapshot the agent published)
+  const b = live ? buckets.map(u6) : Object.values(act.cycles.at(-1).buckets)
+  const pv = live ? u6(portfolio) : act.cycles.at(-1).portfolioValue
+  const stockValue = Number(pv) - Number(b[1])
+  const cards = [
+    ['Operating reserve', b[0], `protected: the agent cannot invest it${live ? ` · target ${usd(u6(mandate.reserveTarget))}` : ''}`],
+    ['Investable', b[1], 'surplus share waiting to buy stocks'],
+    ['Stocks at NAV', stockValue, `${tickers.length} B20 mirrors`],
+    ['Retained profit', b[2], "owner's share of the surplus"],
+    ['Debt', b[3], 'repaid first from new revenue'],
+  ]
+  $('buckets').innerHTML = cards.map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${usd(v)}</div><div class="s">${s}</div></div>`).join('')
+    + (live ? '' : '<div class="card"><div class="k">Note</div><div class="s">Live chain read failed; showing the agent\'s last snapshot.</div></div>')
+
+  if (live) {
+    const m = mandate
+    $('flow').innerHTML = [
+      `1. Repay debt: ${m.repayShareBps / 100} % of new revenue`,
+      `2. Fill the reserve to ${usd(u6(m.reserveTarget))}`,
+      `3. ${m.investShareBps / 100} % of the surplus becomes investable`,
+      `4. The rest is retained profit`,
+    ].map((s, i) => `${i ? '<span class="arrow">→</span>' : ''}<span class="step">${s}</span>`).join('')
+    $('mandate').innerHTML = [
+      ['Eligibility', attested ? `<span class="ok">Owner attested non-US eligibility</span> on ${new Date(Number(attestedAt) * 1000).toISOString().slice(0, 10)}` : '<span class="bad">Not attested: no purchases allowed</span>'],
+      ['Per-stock weight cap', `${(holdings[0]?.[4] ?? 0) / 100} % of the investment portfolio`],
+      ['Max per trade', usd(u6(m.maxTradeUsdc))],
+      ['Max price vs NAV', `${m.maxSlippageBps / 100} %`],
+      ['Stale price refusal', `no trade on a price older than ${m.maxOracleAge / 3600} h`],
+      ['Daily expense cap', `${usd(u6(m.dailyExpenseCap))}, only to allowlisted payees, only from the reserve`],
+      ['Issuer policy', 'checked on every purchase through the B20 PolicyRegistry'],
+      ['Vault', addr(C.vault)], ['Agent key', addr(C.agent)], ['Owner', addr(C.owner)],
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
+
+    const now = Date.now() / 1000
+    $('holdings').innerHTML = tickers.map((t, i) => {
+      const [units, shareUnits, value, weight, cap, upd] = holdings[i]
+      const [round, sim] = navs[i]
+      const age = now - Number(round[3])
+      const fresh = age <= m.maxOracleAge
+      const r = latestResearch.find((x) => x.ticker === t)
+      const w = Number(weight) / 100, c = Number(cap) / 100
+      return `<tr><td><a href="${SCAN}/token/${C.stocks[t].token}" target="_blank" rel="noopener"><b>t${t}c</b></a></td>
+        <td class="num">${formatUnits(units, 8)}</td><td class="num">${formatUnits(shareUnits, 8)}</td>
+        <td class="num">${(Number(round[1]) / 1e8).toFixed(2)}${sim ? ' <span class="warn" title="demo shock, flagged onchain">sim</span>' : ''}</td>
+        <td class="${fresh ? 'ok' : 'warn'}">${ago(age)}${fresh ? '' : ' · market closed'}</td>
+        <td class="num">${usd(u6(value))}</td>
+        <td><span class="bar"><i style="width:${Math.min(w, 100)}%"></i><b style="left:${c}%"></b></span> ${w.toFixed(1)} % / ${c} %</td>
+        <td>${r ? `${r.score > 0 ? '+' : ''}${r.score} ${esc(r.label)}` : '–'}</td></tr>`
+    }).join('')
+  } else {
+    $('holdings').innerHTML = '<tr><td colspan="8" class="empty">Live chain read failed.</td></tr>'
+  }
+
+  // Decisions (latest cycle first), including refusals
+  const ds = act.cycles.slice().reverse().flatMap((c) => c.decisions.map((d) => ({ at: c.at, d })))
+  const say = ({ d }) => {
+    if (d.type === 'Refused') return `<span class="tag refused">refused</span>${esc(d.action)}: rule <b>${esc(d.rule)}</b>`
+    if (d.type === 'Invested') return `<span class="tag invested">invested</span>${esc(d.usdc)} USDC in ${esc(d.ticker)} (research score +${d.score}, note <span class="mono">${short(d.noteHash)}</span>)`
+    if (d.type === 'Expense') return `<span class="tag">expense</span>paid ${esc(d.usdc)} USDC compute bill from the reserve`
+    if (d.type === 'Hold') return `<span class="tag">hold</span>${esc(d.reason)}`
+    if (d.type === 'Skip') return `<span class="tag">skip</span>${esc(d.ticker)}: ${esc(d.reason)}`
+    if (d.type === 'SaleStopped') return `<span class="tag refused">customer stopped</span>${esc(d.reason)}`
+    return `<span class="tag">${esc(d.type)}</span>${esc(JSON.stringify(d))}`
+  }
+  $('decisions').innerHTML = ds.slice(0, 40).map((x) => `<li><time>${when(x.at)}</time><div class="what">${say(x)}</div></li>`).join('') || '<li class="empty">none yet</li>'
+
+  // Onchain events, newest first, with BaseScan links
+  const nameOf = Object.fromEntries(tickers.flatMap((t) => [[C.stocks[t].token.toLowerCase(), t], [C.stocks[t].oracle.toLowerCase(), t]]))
+  const ev = (e) => {
+    const a = e.data
+    switch (e.type) {
+      case 'Payment': return `<span class="tag invested">x402 payment</span>${a.usdc} USDC for a ${esc(a.ticker)} note, paid into the vault`
+      case 'RevenueBooked': return `<span class="tag">booked</span>${usd(u6(a.amount))}: repay ${u6(a.toRepay)} · reserve ${u6(a.toReserve)} · investable ${u6(a.toInvestable)} · retained ${u6(a.toRetained)}`
+      case 'ExpensePaid': return `<span class="tag">expense</span>${usd(u6(a.usdc))} to ${addr(a.payee)} (${esc(a.memo)})`
+      case 'Invested': return `<span class="tag invested">bought</span>${usd(u6(a.usdcIn))} of t${nameOf[a.stock.toLowerCase()] ?? '?'}c at NAV ${(Number(a.navPrice) / 1e8).toFixed(2)}`
+      case 'Divested': return `<span class="tag">sold</span>t${nameOf[a.stock.toLowerCase()] ?? '?'}c for ${usd(u6(a.usdcOut))}`
+      case 'Repaid': return `<span class="tag">repaid</span>${usd(u6(a.usdc))} (${esc(a.source)})`
+      case 'Mirrored': return `<span class="tag">price</span>${nameOf[e.contract.toLowerCase()] ?? ''} NAV ${(Number(a.answer) / 1e8).toFixed(2)} copied from Base mainnet`
+      case 'Simulated': return `<span class="tag refused">demo shock</span>${nameOf[e.contract.toLowerCase()] ?? ''} test price set to ${(Number(a.answer) / 1e8).toFixed(2)} (flagged)`
+      case 'Attested': return `<span class="tag">attested</span>owner confirmed non-US eligibility`
+      case 'Bought': case 'Sold': return null // shown through the vault's Invested / Divested
+      default: return `<span class="tag">${esc(e.type)}</span>`
+    }
+  }
+  const evs = act.events.slice().reverse().map((e) => [e, ev(e)]).filter(([, h]) => h)
+  $('events').innerHTML = evs.slice(0, 60).map(([e, h]) => `<li><time>${when(e.time)}</time><div class="what">${h} · ${txl(e.tx, 'tx')}</div></li>`).join('') || '<li class="empty">none yet</li>'
+
+  $('notes').innerHTML = act.notes.slice().reverse().slice(0, 30).map((n) => {
+    const e = act.events.find((x) => x.tx === n.paymentTx)
+    return `<tr><td>${e ? when(e.time) : ''}</td><td>${esc(n.ticker)}</td><td>${n.score > 0 ? '+' : ''}${n.score} ${esc(n.label)}</td><td class="num">${n.priceUsdc} USDC</td><td class="mono">${short(n.hash)}</td><td>${txl(n.paymentTx)}</td></tr>`
+  }).join('') || '<tr><td colspan="6" class="empty">none yet</td></tr>'
+
+  $('footer').innerHTML = `Contracts on Base Sepolia (chain ${act.chainId}): vault ${addr(C.vault)}, stock desk ${addr(C.desk)} (disclosed simulation), USDC ${addr(C.usdc)}. Prices: Coinbase NAV feeds on Base mainnet, mirrored unchanged. Research: fixed rules over the Coinbase Tokenized Stocks API, Chainlink NAV history and DexScreener; no LLM.`
+}
+</script>
+</body>
+</html>
