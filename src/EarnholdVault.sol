@@ -11,12 +11,16 @@ import {IERC20, IB20Asset, IPolicyRegistry, INavFeed, IStockVenue, ICreditPool} 
 contract EarnholdVault {
     struct Mandate {
         uint128 reserveTarget; // USDC (6 decimals) the reserve is filled to before any surplus exists
+        uint128 reserveFloor; // below this the agent may borrow working capital
         uint16 repayShareBps; // share of new revenue that repays debt first
         uint16 investShareBps; // share of the surplus that becomes investable
         uint128 maxTradeUsdc; // per invest call
         uint16 maxSlippageBps; // venue price vs NAV
         uint32 maxOracleAge; // seconds; an older price means the market is closed or the feed is frozen
         uint128 dailyExpenseCap; // payExpense total per UTC day
+        uint16 maxBorrowLtvBps; // debt / stock value allowed after a borrow
+        uint16 deleverageLtvBps; // above this no new purchases; the agent sells to repay
+        uint16 liquidationLtvBps; // above this anyone may force a sale that repays debt (fresh prices only)
     }
 
     struct Stock {
@@ -55,7 +59,8 @@ contract EarnholdVault {
     event RevenueBooked(uint256 amount, uint256 toRepay, uint256 toReserve, uint256 toInvestable, uint256 toRetained);
     event ExpensePaid(address indexed payee, uint256 usdc, bytes32 memo);
     event Invested(address indexed stock, uint256 usdcIn, uint256 unitsOut, uint256 navPrice);
-    event Divested(address indexed stock, uint256 units, uint256 usdcOut, uint256 navPrice);
+    event Divested(address indexed stock, uint256 units, uint256 usdcOut, uint256 navPrice, bool forced);
+    event Borrowed(uint256 usdc, uint256 ltvBpsAfter);
     event Repaid(uint256 usdc, bytes32 source);
     event Attested(address indexed owner, uint256 at);
     event RetainedWithdrawn(address indexed to, uint256 usdc);
@@ -106,15 +111,10 @@ contract EarnholdVault {
         uint256 bal = usdc.balanceOf(address(this));
         if (bal <= booked) return 0;
         amount = bal - booked;
+        booked = bal; // the new money is accounted for here; the waterfall below allocates all of it
         Mandate memory m = _mandate;
 
-        uint256 debt = debtOf();
-        uint256 toRepay = _min(amount * m.repayShareBps / 10_000, debt);
-        if (toRepay > 0) {
-            _ok(usdc.approve(address(creditPool), toRepay));
-            creditPool.repay(toRepay);
-            emit Repaid(toRepay, "REVENUE");
-        }
+        uint256 toRepay = _repay(amount * m.repayShareBps / 10_000, "REVENUE");
         uint256 rest = amount - toRepay;
         uint256 toReserve = reserve < m.reserveTarget ? _min(rest, m.reserveTarget - reserve) : 0;
         rest -= toReserve;
@@ -124,7 +124,6 @@ contract EarnholdVault {
         reserve += toReserve;
         investable += toInvestable;
         retained += toRetained;
-        booked = usdc.balanceOf(address(this));
         emit RevenueBooked(amount, toRepay, toReserve, toInvestable, toRetained);
     }
 
@@ -165,27 +164,65 @@ contract EarnholdVault {
         emit Invested(stock, spent, units, nav);
     }
 
-    /// @notice Sells a listed stock back to the venue; proceeds return to the investable bucket.
+    /// @notice Sells a listed stock back to the venue. Proceeds repay any debt first, the rest becomes investable.
     function divest(address stock, uint256 units, uint256 minUsdcOut)
         external
         onlyAgent
         nonReentrant
         returns (uint256 usdcOut)
     {
+        if (address(stockConfig[stock].feed) == address(0)) revert MandateViolation("NOT_LISTED");
+        if (units == 0) revert MandateViolation("ZERO_AMOUNT");
+        (, uint256 updatedAt) = _price(stock);
+        if (!_fresh(updatedAt)) revert MandateViolation("STALE_PRICE");
+        return _sell(stock, units, minUsdcOut, false);
+    }
+
+    // ------------------------------------------------------------------ credit line
+
+    /// @notice Working capital: borrow test USDC against the stock holdings, only when the reserve is below its
+    ///         floor, only up to the reserve target, only below the borrow LTV, never on a frozen price.
+    ///         Borrowed USDC goes into the reserve, never into stocks.
+    function borrow(uint256 amount) external onlyAgent nonReentrant {
+        Mandate memory m = _mandate;
+        if (address(creditPool) == address(0)) revert MandateViolation("NO_CREDIT");
+        if (amount == 0) revert MandateViolation("ZERO_AMOUNT");
+        if (reserve >= m.reserveFloor) revert MandateViolation("RESERVE_NOT_LOW");
+        if (reserve + amount > m.reserveTarget) revert MandateViolation("ABOVE_RESERVE_TARGET");
+        if (!_heldFresh()) revert MandateViolation("STALE_PRICE");
+        uint256 collateral = collateralValue();
+        uint256 debtAfter = debtOf() + amount;
+        if (debtAfter * 10_000 > uint256(m.maxBorrowLtvBps) * collateral) revert MandateViolation("LTV");
+        uint256 before = usdc.balanceOf(address(this));
+        creditPool.draw(amount);
+        uint256 got = usdc.balanceOf(address(this)) - before;
+        reserve += got;
+        booked += got;
+        emit Borrowed(got, debtAfter * 10_000 / collateral);
+    }
+
+    /// @notice Repays debt from the investable bucket (never from the reserve).
+    function repay(uint256 amount) external onlyAgent nonReentrant {
+        if (amount == 0) revert MandateViolation("ZERO_AMOUNT");
+        if (amount > investable) revert MandateViolation("INVESTABLE_EXCEEDED");
+        investable -= _repay(amount, "AGENT");
+    }
+
+    /// @notice Safety valve after a collateral drop: above the liquidation LTV anyone may sell stock to repay
+    ///         debt, never on a frozen price and never more than the debt is worth.
+    function forceDeleverage(address stock, uint256 units, uint256 minUsdcOut)
+        external
+        nonReentrant
+        returns (uint256 usdcOut)
+    {
         Stock memory s = stockConfig[stock];
         if (address(s.feed) == address(0)) revert MandateViolation("NOT_LISTED");
         if (units == 0) revert MandateViolation("ZERO_AMOUNT");
-        (uint256 nav, uint256 updatedAt) = _price(stock);
-        if (!_fresh(updatedAt)) revert MandateViolation("STALE_PRICE");
-        (, uint256 bid) = venue.quoteSell(stock, units);
-        if (bid < nav * (10_000 - _mandate.maxSlippageBps) / 10_000) revert MandateViolation("SLIPPAGE");
-        uint256 before = usdc.balanceOf(address(this));
-        _ok(IERC20(stock).approve(address(venue), units));
-        venue.sell(stock, units, minUsdcOut, address(this));
-        usdcOut = usdc.balanceOf(address(this)) - before;
-        investable += usdcOut;
-        booked += usdcOut;
-        emit Divested(stock, units, usdcOut, nav);
+        if (!_heldFresh()) revert MandateViolation("STALE_PRICE");
+        if (ltvBps() <= _mandate.liquidationLtvBps) revert MandateViolation("NOT_LIQUIDATABLE");
+        (uint256 nav,) = _price(stock);
+        if (units * nav / s.scale > debtOf()) revert MandateViolation("FORCE_TOO_LARGE");
+        return _sell(stock, units, minUsdcOut, true);
     }
 
     // ------------------------------------------------------------------ owner
@@ -253,6 +290,7 @@ contract EarnholdVault {
         (uint256 nav, uint256 updatedAt) = _price(stock);
         if (!_fresh(updatedAt)) return (false, "STALE_PRICE");
         if (!issuerAllows(stock)) return (false, "POLICY");
+        if (debtOf() > 0 && ltvBps() > m.deleverageLtvBps) return (false, "LTV_HIGH");
         if ((valueOf(stock) + usdcIn) * 10_000 > uint256(s.maxWeightBps) * portfolioValue()) {
             return (false, "WEIGHT_CAP");
         }
@@ -306,6 +344,21 @@ contract EarnholdVault {
         (, priceUpdatedAt) = _price(stock);
     }
 
+    /// @notice Value of all stock holdings at NAV: the collateral behind the credit line.
+    function collateralValue() public view returns (uint256 total) {
+        for (uint256 i; i < _stocks.length; ++i) {
+            total += valueOf(_stocks[i]);
+        }
+    }
+
+    /// @notice Debt / collateral in basis points; 0 without debt, max uint with debt but no collateral.
+    function ltvBps() public view returns (uint256) {
+        uint256 debt = debtOf();
+        if (debt == 0) return 0;
+        uint256 c = collateralValue();
+        return c == 0 ? type(uint256).max : debt * 10_000 / c;
+    }
+
     function buckets() external view returns (uint256, uint256, uint256, uint256) {
         return (reserve, investable, retained, debtOf());
     }
@@ -325,8 +378,11 @@ contract EarnholdVault {
     // ------------------------------------------------------------------ internal
 
     function _setMandate(Mandate memory m) internal {
-        if (m.repayShareBps > 10_000 || m.investShareBps > 10_000 || m.maxSlippageBps > 10_000 || m.maxOracleAge == 0)
-        {
+        if (
+            m.repayShareBps > 10_000 || m.investShareBps > 10_000 || m.maxSlippageBps > 10_000 || m.maxOracleAge == 0
+                || m.maxBorrowLtvBps > m.deleverageLtvBps || m.deleverageLtvBps > m.liquidationLtvBps
+                || m.liquidationLtvBps > 10_000
+        ) {
             revert BadConfig();
         }
         _mandate = m;
@@ -342,6 +398,40 @@ contract EarnholdVault {
 
     function _fresh(uint256 updatedAt) internal view returns (bool) {
         return updatedAt != 0 && block.timestamp - updatedAt <= _mandate.maxOracleAge;
+    }
+
+    /// @dev Sells through the venue; proceeds repay debt first, the rest becomes investable.
+    function _sell(address stock, uint256 units, uint256 minUsdcOut, bool forced) internal returns (uint256 usdcOut) {
+        (uint256 nav,) = _price(stock);
+        (, uint256 bid) = venue.quoteSell(stock, units);
+        if (bid < nav * (10_000 - _mandate.maxSlippageBps) / 10_000) revert MandateViolation("SLIPPAGE");
+        uint256 before = usdc.balanceOf(address(this));
+        _ok(IERC20(stock).approve(address(venue), units));
+        venue.sell(stock, units, minUsdcOut, address(this));
+        usdcOut = usdc.balanceOf(address(this)) - before;
+        booked += usdcOut;
+        investable += usdcOut - _repay(usdcOut, forced ? bytes32("FORCED_SALE") : bytes32("SALE"));
+        emit Divested(stock, units, usdcOut, nav, forced);
+    }
+
+    /// @dev Repays up to `amount` of debt from vault USDC; returns what was repaid.
+    function _repay(uint256 amount, bytes32 source) internal returns (uint256 paid) {
+        paid = _min(amount, debtOf());
+        if (paid == 0) return 0;
+        _ok(usdc.approve(address(creditPool), paid));
+        creditPool.repay(paid);
+        booked -= paid;
+        emit Repaid(paid, source);
+    }
+
+    /// @dev True when every stock the vault holds has a fresh price, so collateral is measured on live values.
+    function _heldFresh() internal view returns (bool) {
+        for (uint256 i; i < _stocks.length; ++i) {
+            if (IERC20(_stocks[i]).balanceOf(address(this)) == 0) continue;
+            (, uint256 updatedAt) = _price(_stocks[i]);
+            if (!_fresh(updatedAt)) return false;
+        }
+        return true;
     }
 
     function _min(uint256 a, uint256 b) internal pure returns (uint256) {

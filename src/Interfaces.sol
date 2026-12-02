@@ -42,5 +42,6 @@ interface IStockVenue {
 /// Lender the vault repays from revenue. Implemented by CreditPool (credit line step).
 interface ICreditPool {
     function debtOf(address borrower) external view returns (uint256);
+    function draw(uint256 usdc) external;
     function repay(uint256 usdc) external;
 }

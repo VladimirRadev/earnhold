@@ -33,6 +33,11 @@
             "internalType": "uint128"
           },
           {
+            "name": "reserveFloor",
+            "type": "uint128",
+            "internalType": "uint128"
+          },
+          {
             "name": "repayShareBps",
             "type": "uint16",
             "internalType": "uint16"
@@ -61,6 +66,21 @@
             "name": "dailyExpenseCap",
             "type": "uint128",
             "internalType": "uint128"
+          },
+          {
+            "name": "maxBorrowLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "deleverageLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "liquidationLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
           }
         ]
       }
@@ -167,6 +187,19 @@
   },
   {
     "type": "function",
+    "name": "borrow",
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "buckets",
     "inputs": [],
     "outputs": [
@@ -218,6 +251,19 @@
         "name": "rule",
         "type": "bytes32",
         "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "collateralValue",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "total",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "stateMutability": "view"
@@ -289,6 +335,35 @@
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "forceDeleverage",
+    "inputs": [
+      {
+        "name": "stock",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "units",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "minUsdcOut",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "usdcOut",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -397,6 +472,19 @@
   },
   {
     "type": "function",
+    "name": "ltvBps",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "mandate",
     "inputs": [],
     "outputs": [
@@ -407,6 +495,11 @@
         "components": [
           {
             "name": "reserveTarget",
+            "type": "uint128",
+            "internalType": "uint128"
+          },
+          {
+            "name": "reserveFloor",
             "type": "uint128",
             "internalType": "uint128"
           },
@@ -439,6 +532,21 @@
             "name": "dailyExpenseCap",
             "type": "uint128",
             "internalType": "uint128"
+          },
+          {
+            "name": "maxBorrowLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "deleverageLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "liquidationLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
           }
         ]
       }
@@ -515,6 +623,19 @@
   },
   {
     "type": "function",
+    "name": "repay",
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "reserve",
     "inputs": [],
     "outputs": [
@@ -580,6 +701,11 @@
             "internalType": "uint128"
           },
           {
+            "name": "reserveFloor",
+            "type": "uint128",
+            "internalType": "uint128"
+          },
+          {
             "name": "repayShareBps",
             "type": "uint16",
             "internalType": "uint16"
@@ -608,6 +734,21 @@
             "name": "dailyExpenseCap",
             "type": "uint128",
             "internalType": "uint128"
+          },
+          {
+            "name": "maxBorrowLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "deleverageLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "liquidationLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
           }
         ]
       }
@@ -844,6 +985,25 @@
   },
   {
     "type": "event",
+    "name": "Borrowed",
+    "inputs": [
+      {
+        "name": "usdc",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "ltvBpsAfter",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "CreditPoolUpdated",
     "inputs": [
       {
@@ -882,6 +1042,12 @@
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
+      },
+      {
+        "name": "forced",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
       }
     ],
     "anonymous": false
@@ -958,6 +1124,11 @@
             "internalType": "uint128"
           },
           {
+            "name": "reserveFloor",
+            "type": "uint128",
+            "internalType": "uint128"
+          },
+          {
             "name": "repayShareBps",
             "type": "uint16",
             "internalType": "uint16"
@@ -986,6 +1157,21 @@
             "name": "dailyExpenseCap",
             "type": "uint128",
             "internalType": "uint128"
+          },
+          {
+            "name": "maxBorrowLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "deleverageLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
+          },
+          {
+            "name": "liquidationLtvBps",
+            "type": "uint16",
+            "internalType": "uint16"
           }
         ]
       }
