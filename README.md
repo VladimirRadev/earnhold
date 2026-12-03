@@ -102,7 +102,7 @@ Requirements: Foundry ≥ 1.9 (Base precompiles; `hardfork = "base:Denim"`), Nod
 forge test                                   # 75 tests on a Base Sepolia fork (B20 needs the live ActivationRegistry)
 (cd agent && npm ci --ignore-scripts && npm test)
 STRESS=1 NOTES_PER_CYCLE=5 scripts/fork-e2e.sh 3   # local fork: upgrade, 3 paid cycles, invoice -> borrow, shock -> deleverage
-node agent/run.mjs                           # one live cycle on Base Sepolia (keys: AGENT_KEY, BUYER_KEY or ~/.config files)
+node agent/run.mjs                           # one live cycle on Base Sepolia (keys: AGENT_KEY, BUYER_KEY, KEEPER_KEY or ~/.config files)
 python3 -m http.server -d docs               # dashboard
 ```
 
@@ -116,7 +116,8 @@ python3 -m http.server -d docs               # dashboard
 | CreditPool (test lender, disclosed simulation) | [`0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8`](https://sepolia.basescan.org/address/0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8) |
 | MockStockDesk (venue, disclosed simulation; trades only with the vault) | [`0x163e7b57c75bf15b760378CB013b3E123996E9fe`](https://sepolia.basescan.org/address/0x163e7b57c75bf15b760378CB013b3E123996E9fe) |
 | USDC (Circle, Base Sepolia) | [`0x036CbD53842c5426634e7929541eC2318f3dCF7e`](https://sepolia.basescan.org/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e) |
-| Agent key (keeper and treasurer) | [`0x1C051e9dA63f25AFB604db454B97B68B8F400732`](https://sepolia.basescan.org/address/0x1C051e9dA63f25AFB604db454B97B68B8F400732) |
+| Agent key (treasurer: books revenue, pays bills, invests, borrows, sells) | [`0x1C051e9dA63f25AFB604db454B97B68B8F400732`](https://sepolia.basescan.org/address/0x1C051e9dA63f25AFB604db454B97B68B8F400732) |
+| Keeper key (copies prices only; cannot move money) | [`0x7c1471eb6e3B0bF8Af70345A138D2632aF4aaf59`](https://sepolia.basescan.org/address/0x7c1471eb6e3B0bF8Af70345A138D2632aF4aaf59) |
 | Owner | [`0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031`](https://sepolia.basescan.org/address/0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031) |
 | Compute vendor (allowlisted payee) | [`0xe32Aa460A49D3634AC918D416DdCF95315082d25`](https://sepolia.basescan.org/address/0xe32Aa460A49D3634AC918D416DdCF95315082d25) |
 | Replaced desk (no mint or burn role left: cannot trade) | [`0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3`](https://sepolia.basescan.org/address/0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3) |
@@ -127,6 +128,10 @@ python3 -m http.server -d docs               # dashboard
 `script/Deploy.s.sol` deploys a new vault and a new credit pool and keeps the desk, oracles and tokens. The replaced
 vault holds no USDC and no stocks, has no credit line, and nothing uses it any more. The first recorded cycle in
 `docs/activity.json` (2 Dec, 23:07 UTC) ran against the replaced vault and is marked with its address.
+
+**Separate keeper key.** The price oracles accept rounds only from the keeper key `0x7c1471eb…`, which holds no
+role in the vault; the agent key moves money and cannot push prices. Switched on 3 Dec with `setKeeper` ([AAPL](https://sepolia.basescan.org/tx/0xb8b6a07d478db5e2b4c5c2d793a2de16902754a2df68d1dde7976bfaf5e67751), [GOOGL](https://sepolia.basescan.org/tx/0x14b542a4b5c26f3f52b9b11639e69c4ebe3214de5732bbd625206815f461d3ae), [MSFT](https://sepolia.basescan.org/tx/0xd3a8d7a08e5c671199bd6c6b3a782d4580cd7983fee92840b176db95de5345ea), [NVDA](https://sepolia.basescan.org/tx/0xfdf4cb36ed0731802a06e71d75b876113233fd27b200bbf5c6d4ef7ce05b44ff), [TSLA](https://sepolia.basescan.org/tx/0x8ebb9ea9a6176379fc4c21bb10f49dac68f28dc6221e604f0ef4d656535b2925)).
+In GitHub Actions each key is its own secret: `AGENT_KEY`, `KEEPER_KEY`, `BUYER_KEY`.
 
 | Stock | B20 mirror token | NAV mirror oracle | Coinbase mainnet token | Coinbase NAV feed (mainnet) |
 |---|---|---|---|---|

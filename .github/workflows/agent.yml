@@ -1,6 +1,6 @@
 # Runs one Earnhold cycle every 3 hours on Base Sepolia and publishes the dashboard with its history.
 # The history (activity.json) is carried forward from the last published Pages site, so cycles add no commits.
-# Secrets: AGENT_KEY, BUYER_KEY (testnet throwaway keys only).
+# Secrets: AGENT_KEY, BUYER_KEY, KEEPER_KEY (testnet throwaway keys only).
 name: earnhold-agent
 on:
   schedule:
@@ -40,6 +40,7 @@ jobs:
         env:
           AGENT_KEY: ${{ secrets.AGENT_KEY }}
           BUYER_KEY: ${{ secrets.BUYER_KEY }}
+          KEEPER_KEY: ${{ secrets.KEEPER_KEY }}
           ACTIVITY_OUT: site/activity.json
       # Publish the history even when the cycle step failed, so no record of a sent transaction is lost.
       - if: ${{ !cancelled() }}

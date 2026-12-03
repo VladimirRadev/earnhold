@@ -32,7 +32,7 @@ struct AssetParams {
 ///   upgradeVault(): keeps the desk, oracles and tokens from DEPLOY_OUT; deploys a new vault and credit pool.
 ///                   There is no upgrade in place: the old vault stays as it was and is recorded as previousVault.
 ///   redeployDesk(): replaces the desk of DEPLOY_OUT with one that trades only with the vault (see below).
-/// Env: AGENT (agent and keeper address), VENDOR (allowlisted compute vendor).
+/// Env: AGENT (agent address), KEEPER (price keeper, defaults to AGENT), VENDOR (allowlisted compute vendor).
 contract Deploy is Script {
     IERC20 constant USDC = IERC20(0x036CbD53842c5426634e7929541eC2318f3dCF7e);
     IB20Factory constant FACTORY = IB20Factory(0xB20f000000000000000000000000000000000000);
@@ -149,7 +149,7 @@ contract Deploy is Script {
             string.concat("Earnhold mirror of Coinbase ", ticker, " NAV (Base mainnet feed)"),
             feed,
             deployer,
-            vm.envAddress("AGENT")
+            _keeper()
         );
         bytes[] memory init = new bytes[](3);
         init[0] = abi.encodeCall(IB20Roles.grantRole, (keccak256("MINT_ROLE"), address(desk)));
@@ -178,6 +178,7 @@ contract Deploy is Script {
         vm.serializeUint(o, "deployedAtBlock", block.number);
         vm.serializeAddress(o, "owner", deployer);
         vm.serializeAddress(o, "agent", vm.envAddress("AGENT"));
+        vm.serializeAddress(o, "keeper", _keeper());
         vm.serializeAddress(o, "vendor", vm.envAddress("VENDOR"));
         vm.serializeAddress(o, "usdc", address(USDC));
         vm.serializeAddress(o, "desk", address(desk));
@@ -194,6 +195,10 @@ contract Deploy is Script {
             vm.serializeAddress(key, "oracle", st.oracles[i]);
             json = vm.serializeString("stocks", st.tickers[i], vm.serializeAddress(key, "mainnetFeed", st.feeds[i]));
         }
+    }
+
+    function _keeper() internal view returns (address) {
+        return vm.envOr("KEEPER", vm.envAddress("AGENT"));
     }
 
     function _outPath() internal view returns (string memory) {

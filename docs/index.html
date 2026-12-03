@@ -187,7 +187,7 @@ async function render(act) {
       ['Credit line', `borrow only when the reserve is below ${usd(u6(m.reserveFloor))}, only up to the ${usd(u6(m.reserveTarget))} target, only up to ${m.maxBorrowLtvBps / 100} % of the stocks' value, never on a frozen price; no new purchases above ${m.deleverageLtvBps / 100} %; anyone may force a sale that repays debt above ${m.liquidationLtvBps / 100} %`],
       ['Credit pool', C.creditPool ? `${addr(C.creditPool)} (test lender, 10 % a year, disclosed simulation)` : 'none'],
       ['Issuer policy', 'checked on every purchase through the B20 PolicyRegistry'],
-      ['Vault', addr(C.vault)], ['Agent key', addr(C.agent)], ['Owner', addr(C.owner)],
+      ['Vault', addr(C.vault)], ['Agent key', addr(C.agent)], ['Keeper key (price copies only)', C.keeper ? addr(C.keeper) : '–'], ['Owner', addr(C.owner)],
     ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
 
     const now = Date.now() / 1000

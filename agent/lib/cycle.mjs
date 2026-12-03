@@ -137,7 +137,7 @@ export async function runCycle({
     })
     activity.updatedAt = new Date().toISOString()
     activity.chainId = d.chainId
-    activity.contracts = { vault: d.vault, desk: d.desk, creditPool: d.creditPool, usdc: d.usdc, owner: d.owner, agent: d.agent, vendor: d.vendor, builderCode, stocks: d.stocks }
+    activity.contracts = { vault: d.vault, desk: d.desk, creditPool: d.creditPool, usdc: d.usdc, owner: d.owner, agent: d.agent, keeper: kc.wallet?.account.address, vendor: d.vendor, builderCode, stocks: d.stocks }
     activity.events = activity.events.slice(-500)
     activity.notes = activity.notes.slice(-200)
     activity.cycles = activity.cycles.slice(-200)

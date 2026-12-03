@@ -2,12 +2,11 @@
 import { clients, env, loadAccount, loadDeployment } from './lib/chain.mjs'
 import { runCycle } from './lib/cycle.mjs'
 
-const agent = loadAccount('agent')
-const c = clients(agent)
+const c = clients(loadAccount('agent')) // money: sync, bills, invest, borrow, deleverage
 const { decisions } = await runCycle({
   d: loadDeployment(),
   c,
-  kc: c,
+  kc: clients(loadAccount('keeper')), // price copies only: the oracles accept pushes from this key alone
   buyer: loadAccount('buyer'),
   activityOut: env.activityOut,
   perCycle: Number(process.env.NOTES_PER_CYCLE ?? 2),

@@ -101,3 +101,20 @@ test('a cycle whose every step fails still writes its record with every transact
   assert.deepEqual(cycle.decisions.filter((x) => x.type === 'Failed').map((x) => x.action), ['research', 'sales', 'treasurer'])
   assert.equal(cycle.buckets, null)
 })
+
+test('prices are copied with the separate keeper key, money moves with the agent key', async () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'earnhold-')), 'activity.json')
+  const c = fakeChain({ reads })
+  const kc = { wallet: { account: { address: a(0x7c) } } }
+  const seen = {}
+  await runCycle({
+    d, c, kc, buyer: { address: a(0xb0) }, activityOut: out, perCycle: 0, log: () => {},
+    keeper: async (k) => { seen.keeper = k },
+    research: async () => [],
+    treasurer: async (t) => { seen.treasurer = t },
+  })
+  assert.equal(seen.keeper, kc)
+  assert.equal(seen.treasurer, c)
+  const { contracts } = JSON.parse(readFileSync(out, 'utf8'))
+  assert.equal(contracts.keeper, a(0x7c))
+})

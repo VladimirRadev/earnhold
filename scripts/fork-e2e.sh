@@ -14,7 +14,7 @@ ANVIL=$!
 trap 'kill $ANVIL 2>/dev/null' EXIT
 for i in $(seq 1 60); do cast chain-id --rpc-url $RPC >/dev/null 2>&1 && break; sleep 1; done
 
-for who in deployer agent; do cast rpc anvil_setBalance "$(key $who address)" 0xDE0B6B3A7640000 --rpc-url $RPC >/dev/null; done
+for who in deployer agent keeper; do cast rpc anvil_setBalance "$(key $who address)" 0xDE0B6B3A7640000 --rpc-url $RPC >/dev/null; done
 # Fork only: give the customer 20 test USDC by writing FiatToken's balance slot (mapping at slot 9).
 BUYER=$(key buyer address)
 cast rpc anvil_setStorageAt $USDC "$(cast index address "$BUYER" 9)" "$(cast to-uint256 20000000)" --rpc-url $RPC >/dev/null
@@ -22,7 +22,7 @@ echo "buyer USDC on fork: $(cast call $USDC 'balanceOf(address)(uint256)' "$BUYE
 
 # The live desk, oracles and B20 mirrors exist on the fork already: exercise the same upgrade path used live.
 cp deployments/base-sepolia.json deployments/fork.json
-FOUNDRY_BROADCAST="$OUT/broadcast" DEPLOY_OUT=deployments/fork.json AGENT=$(key agent address) VENDOR=$(key vendor address) \
+FOUNDRY_BROADCAST="$OUT/broadcast" DEPLOY_OUT=deployments/fork.json AGENT=$(key agent address) KEEPER=$(key keeper address) VENDOR=$(key vendor address) \
   forge script script/Deploy.s.sol --sig "upgradeVault()" --rpc-url $RPC --private-key "$(key deployer private_key)" --broadcast --slow --non-interactive >"$OUT/deploy.log" 2>&1 \
   || { tail -20 "$OUT/deploy.log"; exit 1; }
 cp deployments/fork.json "$OUT/deployment.json"
