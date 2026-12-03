@@ -59,6 +59,66 @@
     "answer": "29160212715",
     "updatedAt": "1796243823"
    }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0x0503ba3edcbbc4f53d5809711441b56bc2dac7ffdc7da35d566e57149e2dce3e",
+   "block": 66990300,
+   "time": "2026-12-03T17:45:28.000Z",
+   "contract": "0xe9b8faf0905c8920dd4111e110d16a5c73d51d3a",
+   "data": {
+    "roundId": "36893488147419105390",
+    "answer": "15139889967",
+    "updatedAt": "1796317878"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0xfa59624fa50cf4f70326717ebe268817027aa29068757bffb1caba6e47fa4c25",
+   "block": 66990307,
+   "time": "2026-12-03T17:45:30.000Z",
+   "contract": "0xff9b8d2655179359949d42183e1d6e7f47e4c436",
+   "data": {
+    "roundId": "36893488147419105030",
+    "answer": "42760400000",
+    "updatedAt": "1796317968"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0x5d3cc036b5507996bf7a9a61f45854b4b835a30a84b8e414ec3247bff6f05939",
+   "block": 66990312,
+   "time": "2026-12-03T17:45:31.000Z",
+   "contract": "0xcf6cf74224b9e970e655bbd55e4551e6db76b333",
+   "data": {
+    "roundId": "36893488147419103903",
+    "answer": "34449777178",
+    "updatedAt": "1796312238"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0xf6a22c8417202d807f4ae360bc6d34180f1c4c1702ef84b8087cf677208af9c5",
+   "block": 66990317,
+   "time": "2026-12-03T17:45:32.000Z",
+   "contract": "0x89c1ce4891217bffa69f40b49ac80a34401217a3",
+   "data": {
+    "roundId": "36893488147419104172",
+    "answer": "46975902500",
+    "updatedAt": "1796318310"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0x1875742a599cb478cb49472b9bed7ac1149f6fc6f70037211953fc1b9a9f7ba6",
+   "block": 66990322,
+   "time": "2026-12-03T17:45:33.000Z",
+   "contract": "0x7d01d6b71b35a5c9a354799c89d05d7b6774301d",
+   "data": {
+    "roundId": "36893488147419104321",
+    "answer": "29146037371",
+    "updatedAt": "1796311962"
+   }
   }
  ],
  "notes": [],
@@ -120,17 +180,82 @@
     "debt": "0"
    },
    "portfolioValue": "0"
+  },
+  {
+   "at": "2026-12-03T17:45:39.054Z",
+   "sold": [],
+   "research": [
+    {
+     "ticker": "NVDA",
+     "score": 1,
+     "label": "accumulate within cap",
+     "tradeable": true,
+     "hash": "0xe0182854d0824cc53664d2f7d5e26b17dbd6fa3be580da210252379b6028ec5a"
+    },
+    {
+     "ticker": "TSLA",
+     "score": 1,
+     "label": "accumulate within cap",
+     "tradeable": true,
+     "hash": "0xe11056dca5290ca2c96f6bd0627046fa8d6d28897b9f98b9926e214fc15b0a79"
+    },
+    {
+     "ticker": "AAPL",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x3cc195299d19f8cd0dca3eb8c55b4ddcffa49d6e07ef85850dea86fcbf87d70f"
+    },
+    {
+     "ticker": "MSFT",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x267e565357fc84770ba6ec234675cf734d05d8a627ecea8337df25e7c7009d25"
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x66c399e3c3a41685f8ebe04bd605f0fefbd6790d8c8113ca6d21dd51c6ab237f"
+    }
+   ],
+   "decisions": [
+    {
+     "type": "SaleStopped",
+     "reason": "AAPL: research AAPL: HTTP 402 {\"error\":\"invalid_exact_evm_insufficient_balance\"}"
+    },
+    {
+     "type": "Hold",
+     "reason": "reserve 0 is below the floor but the stocks support no more credit"
+    },
+    {
+     "type": "Hold",
+     "reason": "investable 0 USDC is below the 0.05 minimum ticket"
+    }
+   ],
+   "buckets": {
+    "reserve": "0",
+    "investable": "0",
+    "retained": "0",
+    "debt": "0"
+   },
+   "portfolioValue": "0",
+   "ltvPct": 0
   }
  ],
- "updatedAt": "2026-12-02T23:07:40.279Z",
+ "updatedAt": "2026-12-03T17:45:39.054Z",
  "chainId": 84532,
  "contracts": {
-  "vault": "0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD",
+  "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
   "desk": "0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3",
+  "creditPool": "0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8",
   "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
   "owner": "0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031",
   "agent": "0x1C051e9dA63f25AFB604db454B97B68B8F400732",
   "vendor": "0xe32Aa460A49D3634AC918D416DdCF95315082d25",
+  "builderCode": "bc_nysnamt2",
   "stocks": {
    "AAPL": {
     "mainnetFeed": "0x787f13dEa48Db0897CbCDD985de77809D837F988",
