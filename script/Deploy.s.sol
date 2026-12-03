@@ -29,6 +29,7 @@ struct AssetParams {
 /// Deploys Earnhold on Base Sepolia and writes the addresses to DEPLOY_OUT (default deployments/base-sepolia.json).
 ///   run():          desk, one NAV mirror oracle and one B20 mirror token per stock in config/stocks.json, vault, pool.
 ///   upgradeVault(): keeps the desk, oracles and tokens from DEPLOY_OUT; deploys a new vault and credit pool.
+///                   There is no upgrade in place: the old vault stays as it was and is recorded as previousVault.
 /// Env: AGENT (agent and keeper address), VENDOR (allowlisted compute vendor).
 contract Deploy is Script {
     IERC20 constant USDC = IERC20(0x036CbD53842c5426634e7929541eC2318f3dCF7e);

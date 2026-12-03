@@ -113,7 +113,13 @@ python3 -m http.server -d docs               # dashboard
 | Agent key (keeper and treasurer) | [`0x1C051e9dA63f25AFB604db454B97B68B8F400732`](https://sepolia.basescan.org/address/0x1C051e9dA63f25AFB604db454B97B68B8F400732) |
 | Owner | [`0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031`](https://sepolia.basescan.org/address/0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031) |
 | Compute vendor (allowlisted payee) | [`0xe32Aa460A49D3634AC918D416DdCF95315082d25`](https://sepolia.basescan.org/address/0xe32Aa460A49D3634AC918D416DdCF95315082d25) |
-| Previous vault (before the credit line) | [`0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD`](https://sepolia.basescan.org/address/0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD) |
+| Replaced vault (unused: empty, no credit line) | [`0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD`](https://sepolia.basescan.org/address/0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD) |
+
+**The live vault is `0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A`.** It replaced the first vault `0x5E6Cb14c…` on
+3 Dec 2026, when the credit line was added. The contracts have no upgrade mechanism (no proxy): `upgradeVault()` in
+`script/Deploy.s.sol` deploys a new vault and a new credit pool and keeps the desk, oracles and tokens. The replaced
+vault holds no USDC and no stocks, has no credit line, and nothing uses it any more. The first recorded cycle in
+`docs/activity.json` (2 Dec, 23:07 UTC) ran against the replaced vault and is marked with its address.
 
 | Stock | B20 mirror token | NAV mirror oracle | Coinbase mainnet token | Coinbase NAV feed (mainnet) |
 |---|---|---|---|---|

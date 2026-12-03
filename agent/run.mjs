@@ -87,6 +87,7 @@ const ltv = await c.pub.readContract({ address: d.vault, abi: abi.vault, functio
 const portfolio = await c.pub.readContract({ address: d.vault, abi: abi.vault, functionName: 'portfolioValue' })
 activity.cycles.push({
   at: new Date().toISOString(),
+  vault: d.vault,
   sold: sales.map((s) => s.ticker),
   research: notes.map((n) => ({ ticker: n.ticker, score: n.opinion.score, label: n.opinion.label, tradeable: n.opinion.tradeable, hash: n.hash })),
   decisions,

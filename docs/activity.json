@@ -179,7 +179,8 @@
     "retained": "0",
     "debt": "0"
    },
-   "portfolioValue": "0"
+   "portfolioValue": "0",
+   "vault": "0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD"
   },
   {
    "at": "2026-12-03T17:45:39.054Z",
@@ -242,7 +243,8 @@
     "debt": "0"
    },
    "portfolioValue": "0",
-   "ltvPct": 0
+   "ltvPct": 0,
+   "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A"
   }
  ],
  "updatedAt": "2026-12-03T17:45:39.054Z",
