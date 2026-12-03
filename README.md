@@ -73,7 +73,7 @@ trade. It is not re-checked onchain after every action.
 | Customer | **Our own scripted buyer.** Every paying customer so far is one buyer key we control ([`0x56255f1c…`](https://sepolia.basescan.org/address/0x56255f1cc1504CEA92adfDe83c7eec50EF218C74)), run inside each cycle by `agent/lib/buyer.mjs` with 20 test USDC from the Circle faucet. The revenue is real x402 settlement, but not from an outside customer. |
 | Research API | **Not public.** The seller (`agent/lib/seller.mjs`) listens on `127.0.0.1` only while a cycle runs; there is no public endpoint to call. |
 | Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. It accepts `buy` and `sell` only from the vault. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
-| Lender | **Disclosed simulation.** `CreditPool`, 10 % a year simple interest, seeded with test USDC. |
+| Lender | **Disclosed simulation.** `CreditPool`, 10 % a year simple interest, credit limit 5 USDC for the vault. Its only money is 2 test USDC that we moved from our own buyer key on 3 Dec ([tx](https://sepolia.basescan.org/tx/0xc695f90b0750aeafb32bc2f73ebd131710aaba9c3eb182820a667e59463c8588)); it is not an outside lender. |
 | Price shocks | **Disclosed demo stress.** `pushSimulated` on a mirror oracle (owner only) emits `Simulated`. Every cycle the agent reads these events (and `SimulationCleared`) from the chain logs into `activity.json`, so the dashboard labels them "demo shock" even though the owner, not the agent, sent them. `scripts/shock.sh` targets the local fork by default and refuses the live testnet without `LIVE=1`; given a command it clears the shock when the command ends, otherwise it prints a loud warning with the clear command. |
 
 ## No US users
@@ -120,7 +120,7 @@ GitHub Pages, also when a step failed (the failure is recorded, nothing already 
 
 Submissions close on 13 Dec 2026 at 01:59 Sofia time (12 Dec, 23:59 UTC); the agent should keep running past that.
 
-- **Test USDC.** The buyer key received 20 test USDC from the Circle faucet. One note costs 0.25 USDC and each scheduled
+- **Test USDC.** The buyer key received 20 test USDC from the Circle faucet and moved 2 of them into the credit pool. One note costs 0.25 USDC and each scheduled
   cycle buys one, four cycles a day: 1.00 USDC a day. What is left after the pool seed and the live proof (see "Live
   proof") covers every cycle until after the deadline.
 - **Test ETH.** No faucet worked without an account, a CAPTCHA or a mainnet balance (checked 3 Dec), so the keys were
