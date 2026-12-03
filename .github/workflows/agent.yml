@@ -1,10 +1,12 @@
-# Runs one Earnhold cycle every 3 hours on Base Sepolia and publishes the dashboard with its history.
+# Runs one Earnhold cycle every 6 hours on Base Sepolia and publishes the dashboard with its history.
+# One note per cycle (0.25 USDC) and four cycles a day make the buyer's test USDC and the keys' test ETH last past
+# the submission deadline (13 Dec 2026, 01:59 Sofia); see "Budget" in the README.
 # The history (activity.json) is carried forward from the last published Pages site, so cycles add no commits.
 # Secrets: AGENT_KEY, BUYER_KEY, KEEPER_KEY (testnet throwaway keys only).
 name: earnhold-agent
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -42,6 +44,7 @@ jobs:
           BUYER_KEY: ${{ secrets.BUYER_KEY }}
           KEEPER_KEY: ${{ secrets.KEEPER_KEY }}
           ACTIVITY_OUT: site/activity.json
+          NOTES_PER_CYCLE: "1"
       # Publish the history even when the cycle step failed, so no record of a sent transaction is lost.
       - if: ${{ !cancelled() }}
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

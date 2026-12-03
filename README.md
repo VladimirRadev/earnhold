@@ -113,7 +113,24 @@ node agent/run.mjs                           # one live cycle on Base Sepolia (k
 python3 -m http.server -d docs               # dashboard
 ```
 
-`.github/workflows/agent.yml` runs one cycle every 3 hours and publishes the dashboard with its history to GitHub Pages.
+`.github/workflows/agent.yml` runs one cycle every 6 hours (one note each) and publishes the dashboard with its history to
+GitHub Pages, also when a step failed (the failure is recorded, nothing already sent is lost).
+
+## Budget: running until judging
+
+Submissions close on 13 Dec 2026 at 01:59 Sofia time (12 Dec, 23:59 UTC); the agent should keep running past that.
+
+- **Test USDC.** The buyer key received 20 test USDC from the Circle faucet. One note costs 0.25 USDC and each scheduled
+  cycle buys one, four cycles a day: 1.00 USDC a day. What is left after the pool seed and the live proof (see "Live
+  proof") covers every cycle until after the deadline.
+- **Test ETH.** No faucet worked without an account, a CAPTCHA or a mainnet balance (checked 3 Dec), so the keys were
+  topped up from our own earlier testnet wallet, the Reactive hackathon throwaway `0x471297eA…`: 0.0009 ETH to the agent
+  ([tx](https://sepolia.basescan.org/tx/0x7d0bbe2f1fcb19b2fab2858fbb3e991eb0a05ab212e96c47cab485788c813388)), 0.0008 ETH to the keeper
+  ([tx](https://sepolia.basescan.org/tx/0xdc80d289e2074b1a0951357c7e2b472dd2f0aff95fc0110ed5f0e16ecc3c70df)) and 0.00003 ETH to the buyer for its
+  one pool-seed transfer ([tx](https://sepolia.basescan.org/tx/0xcfb26e43362de5a335d905c0869b26058ce526146995e4ac2a175dec16315f03)). A transaction
+  costs about 0.0000035 ETH, mostly the L1 data fee. Per cycle the agent sends 2 to 4 (book revenue, pay the bill, up to
+  two purchases) and the keeper up to 5 on market days, so 40 cycles until the deadline need about 0.0006 ETH for each.
+  x402 payments cost the buyer no gas: the facilitator settles the signed EIP-3009 authorization.
 
 ## Contracts on Base Sepolia (chain 84532)
 
