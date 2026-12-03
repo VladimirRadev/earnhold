@@ -1,9 +1,11 @@
 {
   "agent": "0x1C051e9dA63f25AFB604db454B97B68B8F400732",
   "chainId": 84532,
-  "deployedAtBlock": 66654249,
+  "creditPool": "0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8",
+  "deployedAtBlock": 66661229,
   "desk": "0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3",
   "owner": "0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031",
+  "previousVault": "0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD",
   "stocks": {
     "AAPL": {
       "mainnetFeed": "0x787f13dEa48Db0897CbCDD985de77809D837F988",
@@ -32,6 +34,6 @@
     }
   },
   "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
-  "vault": "0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD",
+  "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
   "vendor": "0xe32Aa460A49D3634AC918D416DdCF95315082d25"
 }

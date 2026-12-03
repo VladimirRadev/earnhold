@@ -93,7 +93,7 @@ contract Deploy is Script {
                 maxTradeUsdc: 0.5e6,
                 maxSlippageBps: 100,
                 maxOracleAge: 26 hours,
-                dailyExpenseCap: 0.5e6,
+                dailyExpenseCap: 1e6,
                 maxBorrowLtvBps: 3_000,
                 deleverageLtvBps: 4_500,
                 liquidationLtvBps: 6_000
