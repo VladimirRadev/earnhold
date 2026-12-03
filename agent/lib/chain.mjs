@@ -61,11 +61,17 @@ const codeFile = join(ROOT, 'config/builder-code.json')
 export const builderCode = existsSync(codeFile) ? json(codeFile).builderCode : null
 export const builderSuffix = builderCode ? Attribution.toDataSuffix({ codes: [builderCode] }) : undefined
 
-/** Sends a contract write with the Builder Code suffix, waits for the receipt, throws on revert. */
+/** Sends a contract write with the Builder Code suffix, waits for the receipt, throws on revert.
+ *  An error after broadcast carries `txHash`, so the caller can still record the transaction. */
 export async function send(c, request) {
   const dataSuffix = builderSuffix
   const hash = await c.wallet.writeContract({ ...request, dataSuffix })
-  const receipt = await c.pub.waitForTransactionReceipt({ hash })
-  if (receipt.status !== 'success') throw new Error(`reverted: ${hash}`)
+  let receipt
+  try {
+    receipt = await c.pub.waitForTransactionReceipt({ hash })
+  } catch (e) {
+    throw Object.assign(e, { txHash: hash })
+  }
+  if (receipt.status !== 'success') throw Object.assign(new Error(`reverted: ${hash}`), { txHash: hash })
   return receipt
 }

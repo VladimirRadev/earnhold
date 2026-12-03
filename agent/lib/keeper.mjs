@@ -2,8 +2,7 @@
 import { abi, send } from './chain.mjs'
 import { feedAbi } from './research.mjs'
 
-export async function runKeeper(c, d, log = console.log) {
-  const receipts = []
+export async function runKeeper(c, d, log = console.log, receipts = []) {
   // A round can carry a mainnet timestamp a few seconds ahead of the testnet clock; the oracle rejects
   // rounds from the future, so such a round waits for the next cycle.
   const now = (await c.pub.getBlock()).timestamp

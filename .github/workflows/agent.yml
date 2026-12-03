@@ -41,8 +41,11 @@ jobs:
           AGENT_KEY: ${{ secrets.AGENT_KEY }}
           BUYER_KEY: ${{ secrets.BUYER_KEY }}
           ACTIVITY_OUT: site/activity.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      # Publish the history even when the cycle step failed, so no record of a sent transaction is lost.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
       - id: deploy
+        if: ${{ !cancelled() }}
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
