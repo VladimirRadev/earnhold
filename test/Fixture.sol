@@ -76,6 +76,7 @@ abstract contract Fixture is Test {
         desk.list(nvda, oNvda);
         desk.list(tsla, oTsla);
         vault = new EarnholdVault(USDC, owner, agent, desk, defaultMandate());
+        desk.setVault(address(vault));
         vault.setStock(nvda, oNvda, 4_000, true);
         vault.setStock(tsla, oTsla, 4_000, true);
         vault.setPayee(payee, true);

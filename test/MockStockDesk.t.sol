@@ -21,8 +21,32 @@ contract ZeroDecFalseToken {
 contract MockStockDeskTest is Fixture {
     address internal trader = makeAddr("trader");
 
+    /// The desk trades only with the vault; these unit tests stand in `trader` as that vault.
+    function setUp() public override {
+        super.setUp();
+        vm.prank(owner);
+        desk.setVault(trader);
+    }
+
+    function test_onlyTheVaultCanTrade() public {
+        assertEq(desk.vault(), trader);
+        deal(address(USDC), customer, 10e6);
+        vm.startPrank(customer);
+        USDC.approve(address(desk), 10e6);
+        vm.expectRevert(MockStockDesk.NotVault.selector);
+        desk.buy(nvda, 1e6, 0, customer);
+        vm.expectRevert(MockStockDesk.NotVault.selector);
+        desk.sell(nvda, 1, 0, customer);
+        vm.stopPrank();
+        vm.prank(owner); // not even the owner
+        vm.expectRevert(MockStockDesk.NotVault.selector);
+        desk.buy(nvda, 1e6, 0, owner);
+    }
+
     function test_ownerOnly() public {
         vm.startPrank(trader);
+        vm.expectRevert(MockStockDesk.NotOwner.selector);
+        desk.setVault(trader);
         vm.expectRevert(MockStockDesk.NotOwner.selector);
         desk.list(nvda, oNvda);
         vm.expectRevert(MockStockDesk.NotOwner.selector);

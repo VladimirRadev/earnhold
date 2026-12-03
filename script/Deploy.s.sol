@@ -16,6 +16,7 @@ interface IB20Factory {
 
 interface IB20Roles {
     function grantRole(bytes32 role, address account) external;
+    function revokeRole(bytes32 role, address account) external;
 }
 
 struct AssetParams {
@@ -30,6 +31,7 @@ struct AssetParams {
 ///   run():          desk, one NAV mirror oracle and one B20 mirror token per stock in config/stocks.json, vault, pool.
 ///   upgradeVault(): keeps the desk, oracles and tokens from DEPLOY_OUT; deploys a new vault and credit pool.
 ///                   There is no upgrade in place: the old vault stays as it was and is recorded as previousVault.
+///   redeployDesk(): replaces the desk of DEPLOY_OUT with one that trades only with the vault (see below).
 /// Env: AGENT (agent and keeper address), VENDOR (allowlisted compute vendor).
 contract Deploy is Script {
     IERC20 constant USDC = IERC20(0x036CbD53842c5426634e7929541eC2318f3dCF7e);
@@ -77,6 +79,31 @@ contract Deploy is Script {
         _write(desk, vault, pool, previous, deployer, st);
     }
 
+    /// A new desk that trades only with the vault in DEPLOY_OUT. The deployer, admin of every mirror token, grants it
+    /// MINT_ROLE and BURN_ROLE and takes both roles from the old desk, so the old desk can no longer trade at all.
+    function redeployDesk() external {
+        string memory out = vm.readFile(_outPath());
+        string memory cfg = vm.readFile("config/stocks.json");
+        (, address deployer,) = vm.readCallers();
+        EarnholdVault vault = EarnholdVault(vm.parseJsonAddress(out, ".vault"));
+        address old = vm.parseJsonAddress(out, ".desk");
+        vm.startBroadcast();
+        MockStockDesk desk = new MockStockDesk(USDC, deployer, 30, 26 hours);
+        desk.setVault(address(vault));
+        for (uint256 i; i < N; ++i) {
+            string memory t = vm.parseJsonString(cfg, string.concat(".stocks[", vm.toString(i), "].ticker"));
+            address token = vm.parseJsonAddress(out, string.concat(".stocks.", t, ".token"));
+            IB20Roles(token).grantRole(keccak256("MINT_ROLE"), address(desk));
+            IB20Roles(token).grantRole(keccak256("BURN_ROLE"), address(desk));
+            IB20Roles(token).revokeRole(keccak256("MINT_ROLE"), old);
+            IB20Roles(token).revokeRole(keccak256("BURN_ROLE"), old);
+            desk.list(token, INavFeed(vm.parseJsonAddress(out, string.concat(".stocks.", t, ".oracle"))));
+        }
+        vault.setVenue(desk);
+        vm.stopBroadcast();
+        vm.writeJson(vm.toString(address(desk)), _outPath(), ".desk");
+    }
+
     function _deployVault(MockStockDesk desk, address deployer, Stocks memory st)
         internal
         returns (EarnholdVault vault, CreditPool pool)
@@ -103,6 +130,7 @@ contract Deploy is Script {
         for (uint256 i; i < N; ++i) {
             vault.setStock(st.tokens[i], INavFeed(st.oracles[i]), 4_000, true);
         }
+        desk.setVault(address(vault)); // the desk trades only with this vault
         vault.setPayee(vm.envAddress("VENDOR"), true);
         pool = new CreditPool(USDC, deployer, 1_000); // 10 % a year
         pool.setCreditLimit(address(vault), 5e6);

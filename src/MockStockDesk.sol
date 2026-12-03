@@ -6,6 +6,7 @@ import {IERC20, IB20Asset, INavFeed, IStockVenue} from "./Interfaces.sol";
 /// @notice DISCLOSED SIMULATION. A testnet "market maker" for Earnhold's B20 mirror tokens: it mints units
 ///         at NAV plus a spread when paid in USDC and burns them at NAV minus the spread when bought back.
 ///         It refuses to trade when the price feed is stale, as a real market would be closed.
+///         Only the Earnhold vault may trade: nobody else can buy or sell stock tokens here.
 /// @dev Holds MINT_ROLE and BURN_ROLE on each listed mirror token. On mainnet a DEX adapter implementing
 ///      IStockVenue takes its place.
 contract MockStockDesk is IStockVenue {
@@ -16,6 +17,7 @@ contract MockStockDesk is IStockVenue {
 
     IERC20 public immutable usdc;
     address public owner;
+    address public vault; // the only account that may buy or sell
     uint16 public spreadBps;
     uint32 public maxPriceAge;
     mapping(address => Listing) public listings;
@@ -24,8 +26,10 @@ contract MockStockDesk is IStockVenue {
     event Bought(address indexed stock, address indexed to, uint256 usdcIn, uint256 units, uint256 price);
     event Sold(address indexed stock, address indexed to, uint256 units, uint256 usdcOut, uint256 price);
     event ParamsUpdated(uint16 spreadBps, uint32 maxPriceAge);
+    event VaultUpdated(address vault);
 
     error NotOwner();
+    error NotVault();
     error NotListed(address stock);
     error MarketClosed(address stock, uint256 updatedAt);
     error BadPrice(address stock);
@@ -45,6 +49,16 @@ contract MockStockDesk is IStockVenue {
         _;
     }
 
+    modifier onlyVault() {
+        if (msg.sender != vault) revert NotVault();
+        _;
+    }
+
+    function setVault(address vault_) external onlyOwner {
+        vault = vault_;
+        emit VaultUpdated(vault_);
+    }
+
     function list(address stock, INavFeed feed) external onlyOwner {
         uint256 d = uint256(IERC20(stock).decimals()) + feed.decimals();
         if (d < 6) revert BadParams();
@@ -56,7 +70,6 @@ contract MockStockDesk is IStockVenue {
         _setParams(spreadBps_, maxPriceAge_);
     }
 
-    /// Demo housekeeping: move collected USDC (for example back to the demo buyer).
     function withdraw(address to, uint256 amount) external onlyOwner {
         _ok(usdc.transfer(to, amount));
     }
@@ -73,7 +86,11 @@ contract MockStockDesk is IStockVenue {
         usdcOut = units * nav * (10_000 - spreadBps) / (l.scale * 10_000);
     }
 
-    function buy(address stock, uint256 usdcIn, uint256 minUnitsOut, address to) external returns (uint256 units) {
+    function buy(address stock, uint256 usdcIn, uint256 minUnitsOut, address to)
+        external
+        onlyVault
+        returns (uint256 units)
+    {
         _requireOpen(stock);
         uint256 price;
         (units, price) = quoteBuy(stock, usdcIn);
@@ -83,7 +100,11 @@ contract MockStockDesk is IStockVenue {
         emit Bought(stock, to, usdcIn, units, price);
     }
 
-    function sell(address stock, uint256 units, uint256 minUsdcOut, address to) external returns (uint256 usdcOut) {
+    function sell(address stock, uint256 units, uint256 minUsdcOut, address to)
+        external
+        onlyVault
+        returns (uint256 usdcOut)
+    {
         _requireOpen(stock);
         uint256 price;
         (usdcOut, price) = quoteSell(stock, units);

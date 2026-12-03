@@ -65,7 +65,7 @@ vault's USDC balance, and unsynced revenue is never absorbed by a trade.
 | Stock tokens | **Base's own standard.** Five B20 Asset tokens (tNVDAc, tTSLAc, tAAPLc, tMSFTc, tGOOGLc, 8 decimals) created through the B20 factory precompile. They have no value, are not issued by Coinbase, and give no shareholder rights. Coinbase tokenized stocks exist only on Base mainnet. |
 | Research data | **Real.** Coinbase Tokenized Stocks API, mainnet NAV history, DexScreener pools. |
 | Payments | **Real x402** on Base Sepolia with Circle test USDC. |
-| Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
+| Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. It accepts `buy` and `sell` only from the vault. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
 | Lender | **Disclosed simulation.** `CreditPool`, 10 % a year simple interest, seeded with test USDC. |
 | Price shocks | **Disclosed demo stress.** `pushSimulated` on a mirror oracle (owner only) emits `Simulated` and is labelled on the dashboard. |
 
@@ -74,7 +74,13 @@ vault's USDC balance, and unsynced revenue is never absorbed by a trade.
 The rules exclude projects that enable trading for US users, and Coinbase tokenized stocks are offered only outside
 the US. Earnhold:
 
-- offers **no trading to anyone**: customers buy research text; the only buyer of stock tokens is the agent's own vault;
+- offers **no trading to anyone**: customers buy research text; the only buyer of stock tokens is the agent's own vault.
+  The stock desk accepts `buy` and `sell` only from the vault (`onlyVault`, reverts `NotVault()` for anyone else, the
+  owner included). The first desk had no such check; on 3 Dec it was replaced
+  ([new desk](https://sepolia.basescan.org/tx/0x9d18245b975d4f137121a35d326772fb51e0181bb6fd507ba8576e387d8d2524),
+  [vault points to it](https://sepolia.basescan.org/tx/0x0a21d3084a69d907a532948cbc20a770d90660eaa575c3cff1ad259d00cbb987)) and lost its mint
+  and burn roles on all five tokens (e.g. [tAAPLc mint](https://sepolia.basescan.org/tx/0xbffabdfde3812b1bf706265aaf879b194098b9248a04df7a3b3c972491b5dd87),
+  [tAAPLc burn](https://sepolia.basescan.org/tx/0xb92d155ad9756cb03ae7cb93aed8919aa0809a4844bc0e7b0d25c573ea812bb8)), so it cannot trade at all;
 - has a **read-only** web page with no wallet connection;
 - refuses every purchase until the owner calls `attestEligibleNonUS()` (shown on the dashboard);
 - checks the token issuer's B20 `MINT_RECEIVER_POLICY` and `TRANSFER_RECEIVER_POLICY` through the PolicyRegistry
@@ -108,11 +114,12 @@ python3 -m http.server -d docs               # dashboard
 |---|---|
 | EarnholdVault (agent treasury) | [`0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A`](https://sepolia.basescan.org/address/0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A) |
 | CreditPool (test lender, disclosed simulation) | [`0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8`](https://sepolia.basescan.org/address/0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8) |
-| MockStockDesk (venue, disclosed simulation) | [`0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3`](https://sepolia.basescan.org/address/0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3) |
+| MockStockDesk (venue, disclosed simulation; trades only with the vault) | [`0x163e7b57c75bf15b760378CB013b3E123996E9fe`](https://sepolia.basescan.org/address/0x163e7b57c75bf15b760378CB013b3E123996E9fe) |
 | USDC (Circle, Base Sepolia) | [`0x036CbD53842c5426634e7929541eC2318f3dCF7e`](https://sepolia.basescan.org/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e) |
 | Agent key (keeper and treasurer) | [`0x1C051e9dA63f25AFB604db454B97B68B8F400732`](https://sepolia.basescan.org/address/0x1C051e9dA63f25AFB604db454B97B68B8F400732) |
 | Owner | [`0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031`](https://sepolia.basescan.org/address/0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031) |
 | Compute vendor (allowlisted payee) | [`0xe32Aa460A49D3634AC918D416DdCF95315082d25`](https://sepolia.basescan.org/address/0xe32Aa460A49D3634AC918D416DdCF95315082d25) |
+| Replaced desk (no mint or burn role left: cannot trade) | [`0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3`](https://sepolia.basescan.org/address/0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3) |
 | Replaced vault (unused: empty, no credit line) | [`0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD`](https://sepolia.basescan.org/address/0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD) |
 
 **The live vault is `0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A`.** It replaced the first vault `0x5E6Cb14c…` on
