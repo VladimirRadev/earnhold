@@ -21,6 +21,8 @@ export const abi = {
 
 export const env = {
   rpcUrl: process.env.RPC_URL ?? 'https://sepolia.base.org',
+  // eth_getLogs: sepolia.base.org allows only 200-block ranges (0.2 s blocks), this one 50,000; a fork serves its own.
+  logsRpcUrl: process.env.LOGS_RPC_URL ?? process.env.RPC_URL ?? 'https://base-sepolia-rpc.publicnode.com',
   mainnetRpcUrl: process.env.MAINNET_RPC_URL ?? 'https://mainnet.base.org',
   deployment: process.env.DEPLOYMENT ?? join(ROOT, 'deployments/base-sepolia.json'),
   activityOut: process.env.ACTIVITY_OUT ?? join(ROOT, 'docs/activity.json'),
@@ -53,6 +55,7 @@ export function clients(account) {
     pub: createPublicClient({ chain, transport }),
     wallet: account ? createWalletClient({ chain, transport, account }) : null,
     mainnet: createPublicClient({ chain: base, transport: http(env.mainnetRpcUrl), batch: { multicall: true } }),
+    logs: createPublicClient({ chain, transport: http(env.logsRpcUrl) }),
   }
 }
 

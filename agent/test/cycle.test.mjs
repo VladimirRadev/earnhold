@@ -88,6 +88,7 @@ test('a cycle whose every step fails still writes its record with every transact
   const c = fakeChain() // every read fails: no snapshot, but the file is still written
   await runCycle({
     d, c, kc: c, buyer: { address: a(0xb0) }, activityOut: out, perCycle: 1, log: () => {},
+    logs: { getBlockNumber: async () => { throw new Error('logs RPC down') } },
     keeper: async (_c, _d, _log, receipts) => { receipts.push({ transactionHash: hash(1), blockNumber: 5n, logs: [] }) },
     research: async () => { throw new Error('Coinbase API down') },
     sell: async () => { throw new Error('facilitator down') },
@@ -98,7 +99,7 @@ test('a cycle whose every step fails still writes its record with every transact
   })
   const cycle = JSON.parse(readFileSync(out, 'utf8')).cycles.at(-1)
   assert.deepEqual(cycle.txs, [hash(1), hash(2)])
-  assert.deepEqual(cycle.decisions.filter((x) => x.type === 'Failed').map((x) => x.action), ['research', 'sales', 'treasurer'])
+  assert.deepEqual(cycle.decisions.filter((x) => x.type === 'Failed').map((x) => x.action), ['research', 'sales', 'treasurer', 'demo shock scan'])
   assert.equal(cycle.buckets, null)
 })
 
@@ -109,6 +110,7 @@ test('prices are copied with the separate keeper key, money moves with the agent
   const seen = {}
   await runCycle({
     d, c, kc, buyer: { address: a(0xb0) }, activityOut: out, perCycle: 0, log: () => {},
+    logs: { getBlockNumber: async () => 0n },
     keeper: async (k) => { seen.keeper = k },
     research: async () => [],
     treasurer: async (t) => { seen.treasurer = t },
@@ -117,4 +119,32 @@ test('prices are copied with the separate keeper key, money moves with the agent
   assert.equal(seen.treasurer, c)
   const { contracts } = JSON.parse(readFileSync(out, 'utf8'))
   assert.equal(contracts.keeper, a(0x7c))
+})
+
+test('demo shocks sent by the owner are read from the chain logs, once, so the dashboard labels them', async () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'earnhold-')), 'activity.json')
+  const c = fakeChain({ reads })
+  const shock = { eventName: 'Simulated', address: a(2), transactionHash: hash(0x51), blockNumber: 60_000n, logIndex: 0, args: { answer: 9_000_000_000n, at: 1_800_000_000n } }
+  const ranges = []
+  const logs = {
+    getBlockNumber: async () => 120_000n,
+    getLogs: async ({ address, fromBlock, toBlock }) => {
+      assert.deepEqual(address, [a(2)]) // only the stock oracles
+      ranges.push([fromBlock, toBlock])
+      return fromBlock <= shock.blockNumber && shock.blockNumber <= toBlock ? [shock] : []
+    },
+  }
+  const cycle = () => runCycle({
+    d, c, kc: c, logs, buyer: { address: a(0xb0) }, activityOut: out, perCycle: 0, log: () => {},
+    keeper: async () => {}, research: async () => [], treasurer: async () => {},
+  })
+  await cycle()
+  assert.deepEqual(ranges, [[101n, 50_100n], [50_101n, 100_100n], [100_101n, 120_000n]]) // from deployment, 50,000-block pages
+  await cycle() // the next cycle starts where this one stopped
+  assert.equal(ranges.length, 3)
+  const act = JSON.parse(readFileSync(out, 'utf8'))
+  const ev = act.events.filter((e) => e.type === 'Simulated')
+  assert.equal(ev.length, 1)
+  assert.deepEqual({ tx: ev[0].tx, block: ev[0].block, contract: ev[0].contract, answer: ev[0].data.answer }, { tx: hash(0x51), block: 60_000, contract: a(2), answer: '9000000000' })
+  assert.equal(act.shockLogsScannedTo, 120_000)
 })

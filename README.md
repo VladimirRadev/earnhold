@@ -67,7 +67,7 @@ vault's USDC balance, and unsynced revenue is never absorbed by a trade.
 | Payments | **Real x402** on Base Sepolia with Circle test USDC. |
 | Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. It accepts `buy` and `sell` only from the vault. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
 | Lender | **Disclosed simulation.** `CreditPool`, 10 % a year simple interest, seeded with test USDC. |
-| Price shocks | **Disclosed demo stress.** `pushSimulated` on a mirror oracle (owner only) emits `Simulated` and is labelled on the dashboard. |
+| Price shocks | **Disclosed demo stress.** `pushSimulated` on a mirror oracle (owner only) emits `Simulated`. Every cycle the agent reads these events (and `SimulationCleared`) from the chain logs into `activity.json`, so the dashboard labels them "demo shock" even though the owner, not the agent, sent them. `scripts/shock.sh` targets the local fork by default and refuses the live testnet without `LIVE=1`; given a command it clears the shock when the command ends, otherwise it prints a loud warning with the clear command. |
 
 ## No US users
 

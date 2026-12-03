@@ -239,6 +239,7 @@ async function render(act) {
       case 'Repaid': return `<span class="tag">repaid</span>${usd(u6(a.usdc))} (${esc(a.source)})`
       case 'Mirrored': return `<span class="tag">price</span>${nameOf[e.contract.toLowerCase()] ?? ''} NAV ${(Number(a.answer) / 1e8).toFixed(2)} copied from Base mainnet`
       case 'Simulated': return `<span class="tag refused">demo shock</span>${nameOf[e.contract.toLowerCase()] ?? ''} test price set to ${(Number(a.answer) / 1e8).toFixed(2)} (flagged)`
+      case 'SimulationCleared': return `<span class="tag">demo shock cleared</span>${nameOf[e.contract.toLowerCase()] ?? ''} back to the mirrored mainnet price`
       case 'Attested': return `<span class="tag">attested</span>owner confirmed non-US eligibility`
       case 'Bought': case 'Sold': return null // shown through the vault's Invested / Divested
       default: return `<span class="tag">${esc(e.type)}</span>`

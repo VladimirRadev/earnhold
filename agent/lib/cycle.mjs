@@ -30,6 +30,20 @@ export async function sellNotes({ c, d, tickers, buyer, facilitatorAccount }) {
   }
 }
 
+const SHOCK_PAGE = 50_000n // blocks per eth_getLogs call (env.logsRpcUrl's limit)
+const shockEvents = abi.oracle.filter((x) => x.type === 'event' && (x.name === 'Simulated' || x.name === 'SimulationCleared'))
+
+/** Demo shocks are sent by the owner (scripts/shock.sh), not by the agent, so they are read from the chain logs.
+ *  `scan.from` advances page by page, so a failure keeps what was read and the next cycle resumes there. */
+export async function scanShocks(logs, d, scan) {
+  const latest = await logs.getBlockNumber()
+  while (scan.from <= latest) {
+    const to = scan.from + SHOCK_PAGE - 1n < latest ? scan.from + SHOCK_PAGE - 1n : latest
+    scan.found.push(...(await logs.getLogs({ address: d.stockList.map((s) => s.oracle), events: shockEvents, fromBlock: scan.from, toBlock: to })))
+    scan.from = to + 1n
+  }
+}
+
 const plain = (v) => {
   if (typeof v === 'bigint') return v.toString()
   if (typeof v === 'string' && /^0x[0-9a-f]{64}$/i.test(v) && /^0x(?:[2-7][0-9a-f])+0+$/i.test(v)) return hexToString(v, { size: 32 }).replace(/\0+$/, '')
@@ -43,13 +57,14 @@ const plain = (v) => {
  * keeper / research / sell / treasurer are injectable for tests.
  */
 export async function runCycle({
-  d, c, kc, buyer, activityOut, perCycle = 1, invoice = 0n, log = console.log,
+  d, c, kc, buyer, activityOut, perCycle = 1, invoice = 0n, log = console.log, logs = c.logs,
   keeper = runKeeper, research = researchAll, sell = sellNotes, treasurer = runTreasurer,
 }) {
   const activity = existsSync(activityOut) ? JSON.parse(readFileSync(activityOut, 'utf8')) : { events: [], notes: [], cycles: [] }
   const receipts = []
   const decisions = []
   const sales = []
+  const scan = { from: BigInt(activity.shockLogsScannedTo ?? d.deployedAtBlock) + 1n, found: [] }
   let notes = []
   const step = async (action, fn) => {
     try {
@@ -91,12 +106,16 @@ export async function runCycle({
 
     // 4. Treasurer: book revenue, pay costs, invest inside the mandate.
     await step('treasurer', () => treasurer(c, d, { notes, notesSold: sales.length, invoice, receipts, decisions }))
+
+    // 5. Demo shocks set by the owner since the last cycle, so the dashboard can label them.
+    await step('demo shock scan', () => scanShocks(logs, d, scan))
+    if (scan.found.length) log(`demo shock events: ${scan.found.map((l) => `${l.eventName} ${l.transactionHash}`).join(', ')}`)
   } finally {
     await record()
   }
   return { receipts, decisions, sales }
 
-  // 5. History for the dashboard. Chain reads here are best effort; the file is written regardless.
+  // 6. History for the dashboard. Chain reads here are best effort; the file is written regardless.
   async function record() {
     for (const x of decisions) log('decision:', JSON.stringify(x))
     const times = new Map()
@@ -108,17 +127,20 @@ export async function runCycle({
       return times.get(bn)
     }
     const eventAbi = [...abi.vault, ...abi.desk, ...abi.oracle].filter((x) => x.type === 'event')
+    const fresh = []
+    const add = async (ev, tx, bn) => fresh.push({ type: ev.eventName, tx, block: Number(bn), time: await timeOf(bn), contract: ev.address, data: plain(ev.args) })
+    for (const l of scan.found) await add(l, l.transactionHash, l.blockNumber)
     for (const r of receipts) {
-      for (const ev of parseEventLogs({ abi: eventAbi, logs: r.logs })) {
-        activity.events.push({ type: ev.eventName, tx: r.transactionHash, block: Number(r.blockNumber), time: await timeOf(r.blockNumber), contract: ev.address, data: plain(ev.args) })
-      }
+      for (const ev of parseEventLogs({ abi: eventAbi, logs: r.logs })) await add(ev, r.transactionHash, r.blockNumber)
     }
     for (const s of sales) {
       const usdc = s.amount == null ? null : formatUnits(s.amount, 6)
       const block = s.r ? Number(s.r.blockNumber) : null
-      activity.events.push({ type: 'Payment', tx: s.tx, block, time: await timeOf(s.r?.blockNumber), contract: d.usdc, data: { ticker: s.ticker, usdc, payer: buyer.address, noteHash: s.note.hash } })
+      fresh.push({ type: 'Payment', tx: s.tx, block, time: await timeOf(s.r?.blockNumber), contract: d.usdc, data: { ticker: s.ticker, usdc, payer: buyer.address, noteHash: s.note.hash } })
       activity.notes.push({ id: s.note.id, ticker: s.ticker, hash: s.note.hash, score: s.note.opinion.score, label: s.note.opinion.label, priceUsdc: usdc, buyer: buyer.address, paymentTx: s.tx })
     }
+    activity.events.push(...fresh.sort((x, y) => (x.block ?? Infinity) - (y.block ?? Infinity)))
+    activity.shockLogsScannedTo = Number(scan.from - 1n)
     const V = { address: d.vault, abi: abi.vault }
     const snapshot = await Promise.all(['buckets', 'ltvBps', 'portfolioValue'].map((functionName) => c.pub.readContract({ ...V, functionName })))
       .catch((e) => { log(`snapshot read failed: ${reasonOf(e)}`); return null })
