@@ -120,6 +120,25 @@ python3 -m http.server -d docs               # dashboard
 `.github/workflows/agent.yml` runs one cycle every 6 hours (one note each) and publishes the dashboard with its history to
 GitHub Pages, also when a step failed (the failure is recorded, nothing already sent is lost).
 
+## Live proof on Base Sepolia (3 Dec 2026, 20:46 to 20:50 UTC)
+
+Six cycles run by hand with `node agent/run.mjs`, every transaction recorded in `docs/activity.json`. Demo settings
+are named in the table, in each decision they caused and on the dashboard.
+
+| Cycle | Settings | What the chain shows |
+|---|---|---|
+| 1 | `NOTES_PER_CYCLE=3`, public facilitator | 4 NAV rounds copied by the keeper key. The 3 sales failed: x402.org had no gas (recorded as "customer stopped"). |
+| 2 | `NOTES_PER_CYCLE=3` | 3 paid notes: GOOGL [tx](https://sepolia.basescan.org/tx/0x78a1bea86519239264397e637158d725c0dbd9bb45b91d0c57dc145e95b6ec48), NVDA [tx](https://sepolia.basescan.org/tx/0x9d84a392eab363a36ea069e8212dfaf0cf13afab80075a68b8a7dc54cb913496), TSLA [tx](https://sepolia.basescan.org/tx/0xad71a9eabdf886161863a6da30b7ed982b86800b18cc341cb2eed18661ce174d). Booked 0.75 USDC, all into the reserve [tx](https://sepolia.basescan.org/tx/0x8b42c06cb816416f75f98656c583f7131f811f87da895cb11672d09be0c75555); compute bill 0.06 USDC [tx](https://sepolia.basescan.org/tx/0x92182f09f8ae9aff7082ce90c633c4e4eb3898a38bee1df631396a0ef00f947f). |
+| 3 | `NOTES_PER_CYCLE=3`, **demo `MIN_SCORE=0`** (no stock scored +1 that evening) | 3 paid notes: AAPL [tx](https://sepolia.basescan.org/tx/0x5feb426a6580131273c4e9aedff2d5c1a29b1e1820dbc463bac095fcdd9e2894), MSFT [tx](https://sepolia.basescan.org/tx/0x3d9ec7e26e8f5ea20fba7ff4fd23e0ff4a81a4449b7dee1134a1b7b6f12eb6c5), GOOGL [tx](https://sepolia.basescan.org/tx/0xfee0e7d6c679d5e8b733586382996b5136cd0a261ca078a69dc16f0edc10f4d7). Split of 0.75 USDC: 0.31 reserve, 0.22 investable, 0.22 retained [tx](https://sepolia.basescan.org/tx/0x4c179099badfeb8a0439a924f1a87e996672689d4791b1b2655bd4404076f190); bill [tx](https://sepolia.basescan.org/tx/0x86e7575d23e4792827f0b9b1ee140594f66bdc5b94e98f9b0691eb27b78a81e7). The vault refused 0.22 USDC of NVDA (`WEIGHT_CAP`); the agent sized down and bought 0.08712 USDC of tNVDAc [tx](https://sepolia.basescan.org/tx/0x247a4f0d83d2e11418085a256bab76d260cda188c212aab24609498f6d3a0713), then the same for TSLA, 0.087016 USDC of tTSLAc [tx](https://sepolia.basescan.org/tx/0x8b74bc3874459abab9837eb63fc6daec3b7bf940c6563e3e5e8026097f6c9508). |
+| 4 | `NOTES_PER_CYCLE=0`, **demo `INVOICE_USDC=0.45`** | A 0.45 USDC invoice paid from the reserve [tx](https://sepolia.basescan.org/tx/0x61c8b64b3981deab259bbba9a0c997138ef3e53a1342bfcf46af9a13974c1a8c) left 0.49 USDC, under the 0.6 floor, so the agent borrowed 0.051562 USDC against its stocks, LTV 29.69 % [tx](https://sepolia.basescan.org/tx/0x5a2f381d47a0620d4daf3e8fccab15d675e1bd5fcb6984883f13840b0dedf6f4). |
+| 5 | **demo shock −40 %** on NVDA and TSLA ([Simulated](https://sepolia.basescan.org/tx/0xc88012e9b4bed660d1254f8b9a2aa106ace198039a4c6cc5a99abca51fc61115), [Simulated](https://sepolia.basescan.org/tx/0x6cb38e8c80dd8944658d915fc4ab2323a51463a8d9bb4fe278b2f7487318a1b8)) | LTV 49.49 %, above the 45 % level: the agent sold 0.016492 USDC of tNVDAc and the proceeds repaid debt first [tx](https://sepolia.basescan.org/tx/0xe9f66ce4fb3526df5cd7890024e1cc5b66182f51e5413647895e58c3d1a302f1). `scripts/shock.sh` cleared the shock when the cycle ended ([cleared](https://sepolia.basescan.org/tx/0x095931247246a6aeb8e31bd9eebd7ca5ca409757daee7de6dbff9a94e579fd92), [cleared](https://sepolia.basescan.org/tx/0xe9baf04297c986fe8359bafa43beccf6bdc0a2047a0ccd1cd57500f73f6f9a20)). |
+| 6 | `NOTES_PER_CYCLE=1`, the scheduled setting | 1 paid note, AAPL [tx](https://sepolia.basescan.org/tx/0x990f4ea11bde8654c6c7220a652a5188965b263a1889b53a1133b79ef0d06b99); 30 % of it repaid the remaining debt, 0.03507 USDC [tx](https://sepolia.basescan.org/tx/0x23ea08eb468b01a33feefafb55a8c48fd89cd9e3d316b0b8ca43881f53a2977e); bill [tx](https://sepolia.basescan.org/tx/0x844911ae488a13f534a2b34b971aa74c53f67fd8e98bcfcad199b6e03efab118). |
+
+After cycle 6 the vault holds 1.002356 USDC (reserve 0.736492 + investable 0.045864 + retained 0.22), stocks worth
+0.146 USDC at NAV, and no debt. Balances of the keys then: buyer 16.25 USDC (65 more one-note cycles, about 16 days at
+four a day, so until about 20 Dec), agent 0.00135 ETH, keeper 0.0008 ETH, owner 0.00036 ETH; the credit pool is back
+at 2 USDC.
+
 ## Budget: running until judging
 
 Submissions close on 13 Dec 2026 at 01:59 Sofia time (12 Dec, 23:59 UTC); the agent should keep running past that.

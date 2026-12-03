@@ -119,9 +119,462 @@
     "answer": "29146037371",
     "updatedAt": "1796311962"
    }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0xcb2de7d88abf53ac0f2e4b80f924faae1a86154c222f42e8c954b8bbd75d1941",
+   "block": 67044467,
+   "time": "2026-12-03T20:46:02.000Z",
+   "contract": "0xe9b8faf0905c8920dd4111e110d16a5c73d51d3a",
+   "data": {
+    "roundId": "36893488147419105396",
+    "answer": "14955040582",
+    "updatedAt": "1796328626"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0x69475537e8368e79eb395b0e2b170e1ba35ed1f7f686fee55a25a5de50dd5dc9",
+   "block": 67044473,
+   "time": "2026-12-03T20:46:03.000Z",
+   "contract": "0xff9b8d2655179359949d42183e1d6e7f47e4c436",
+   "data": {
+    "roundId": "36893488147419105031",
+    "answer": "42525600000",
+    "updatedAt": "1796326132"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0x1f2619e9a3f23474bbf6095daa9cdd73fbc355f07b8bc50578fd8bb79affe543",
+   "block": 67044479,
+   "time": "2026-12-03T20:46:04.000Z",
+   "contract": "0xcf6cf74224b9e970e655bbd55e4551e6db76b333",
+   "data": {
+    "roundId": "36893488147419103904",
+    "answer": "34628956793",
+    "updatedAt": "1796321542"
+   }
+  },
+  {
+   "type": "Mirrored",
+   "tx": "0x0aac6b89c6967acba692b0df920cb120d5a785a369cdf5a4f22774f331ad2cf7",
+   "block": 67044485,
+   "time": "2026-12-03T20:46:05.000Z",
+   "contract": "0x89c1ce4891217bffa69f40b49ac80a34401217a3",
+   "data": {
+    "roundId": "36893488147419104173",
+    "answer": "46725490000",
+    "updatedAt": "1796322034"
+   }
+  },
+  {
+   "type": "Payment",
+   "tx": "0x78a1bea86519239264397e637158d725c0dbd9bb45b91d0c57dc145e95b6ec48",
+   "block": 67044962,
+   "time": "2026-12-03T20:47:41.000Z",
+   "contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "data": {
+    "ticker": "GOOGL",
+    "usdc": "0.25",
+    "payer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+    "noteHash": "0xf9e72e2290579b81015bf94d08343147919c30e99f9609ba26d73197d9aba0aa"
+   }
+  },
+  {
+   "type": "Payment",
+   "tx": "0x9d84a392eab363a36ea069e8212dfaf0cf13afab80075a68b8a7dc54cb913496",
+   "block": 67044974,
+   "time": "2026-12-03T20:47:43.000Z",
+   "contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "data": {
+    "ticker": "NVDA",
+    "usdc": "0.25",
+    "payer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+    "noteHash": "0xd917d3f3640941620d2812317c43791bd103e182203fa6ee07a1de2537dd17eb"
+   }
+  },
+  {
+   "type": "Payment",
+   "tx": "0xad71a9eabdf886161863a6da30b7ed982b86800b18cc341cb2eed18661ce174d",
+   "block": 67044986,
+   "time": "2026-12-03T20:47:46.000Z",
+   "contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "data": {
+    "ticker": "TSLA",
+    "usdc": "0.25",
+    "payer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+    "noteHash": "0x303de033ebf4d4f6e01a8c9dcab178656303b05c2ecf00113d849ee12f6c6da6"
+   }
+  },
+  {
+   "type": "RevenueBooked",
+   "tx": "0x8b42c06cb816416f75f98656c583f7131f811f87da895cb11672d09be0c75555",
+   "block": 67044995,
+   "time": "2026-12-03T20:47:47.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "amount": "750000",
+    "toRepay": "0",
+    "toReserve": "750000",
+    "toInvestable": "0",
+    "toRetained": "0"
+   }
+  },
+  {
+   "type": "ExpensePaid",
+   "tx": "0x92182f09f8ae9aff7082ce90c633c4e4eb3898a38bee1df631396a0ef00f947f",
+   "block": 67045000,
+   "time": "2026-12-03T20:47:48.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "payee": "0xe32Aa460A49D3634AC918D416DdCF95315082d25",
+    "usdc": "60000",
+    "memo": "compute"
+   }
+  },
+  {
+   "type": "Payment",
+   "tx": "0x5feb426a6580131273c4e9aedff2d5c1a29b1e1820dbc463bac095fcdd9e2894",
+   "block": 67045096,
+   "time": "2026-12-03T20:48:08.000Z",
+   "contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "data": {
+    "ticker": "AAPL",
+    "usdc": "0.25",
+    "payer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+    "noteHash": "0x816b079950685e92e1d512f2c3839cebb2b46c0ed0026b53eaa8fe2e8be5662b"
+   }
+  },
+  {
+   "type": "Payment",
+   "tx": "0x3d9ec7e26e8f5ea20fba7ff4fd23e0ff4a81a4449b7dee1134a1b7b6f12eb6c5",
+   "block": 67045109,
+   "time": "2026-12-03T20:48:10.000Z",
+   "contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "data": {
+    "ticker": "MSFT",
+    "usdc": "0.25",
+    "payer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+    "noteHash": "0x5ba1b6292213305e5fd3cf9d17d25ca67fed52de383dcc9319744eb074a4bd0c"
+   }
+  },
+  {
+   "type": "Payment",
+   "tx": "0xfee0e7d6c679d5e8b733586382996b5136cd0a261ca078a69dc16f0edc10f4d7",
+   "block": 67045123,
+   "time": "2026-12-03T20:48:13.000Z",
+   "contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "data": {
+    "ticker": "GOOGL",
+    "usdc": "0.25",
+    "payer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+    "noteHash": "0xebe5e3949277fc55fff429a1c452e590a44613ef54b90dc9ba7dd6ecced945f1"
+   }
+  },
+  {
+   "type": "RevenueBooked",
+   "tx": "0x4c179099badfeb8a0439a924f1a87e996672689d4791b1b2655bd4404076f190",
+   "block": 67045132,
+   "time": "2026-12-03T20:48:15.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "amount": "750000",
+    "toRepay": "0",
+    "toReserve": "310000",
+    "toInvestable": "220000",
+    "toRetained": "220000"
+   }
+  },
+  {
+   "type": "ExpensePaid",
+   "tx": "0x86e7575d23e4792827f0b9b1ee140594f66bdc5b94e98f9b0691eb27b78a81e7",
+   "block": 67045137,
+   "time": "2026-12-03T20:48:16.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "payee": "0xe32Aa460A49D3634AC918D416DdCF95315082d25",
+    "usdc": "60000",
+    "memo": "compute"
+   }
+  },
+  {
+   "type": "Bought",
+   "tx": "0x247a4f0d83d2e11418085a256bab76d260cda188c212aab24609498f6d3a0713",
+   "block": 67045148,
+   "time": "2026-12-03T20:48:18.000Z",
+   "contract": "0x163e7b57c75bf15b760378cb013b3e123996e9fe",
+   "data": {
+    "stock": "0xB200000000000000000000d42281C9112FAe15B5",
+    "to": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+    "usdcIn": "87120",
+    "units": "58080",
+    "price": "14999905703"
+   }
+  },
+  {
+   "type": "Invested",
+   "tx": "0x247a4f0d83d2e11418085a256bab76d260cda188c212aab24609498f6d3a0713",
+   "block": 67045148,
+   "time": "2026-12-03T20:48:18.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "stock": "0xB200000000000000000000d42281C9112FAe15B5",
+    "usdcIn": "87120",
+    "unitsOut": "58080",
+    "navPrice": "14955040582"
+   }
+  },
+  {
+   "type": "Bought",
+   "tx": "0x8b74bc3874459abab9837eb63fc6daec3b7bf940c6563e3e5e8026097f6c9508",
+   "block": 67045159,
+   "time": "2026-12-03T20:48:20.000Z",
+   "contract": "0x163e7b57c75bf15b760378cb013b3e123996e9fe",
+   "data": {
+    "stock": "0xb2000000000000000000005140976c5ae9998f71",
+    "to": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+    "usdcIn": "87016",
+    "units": "20400",
+    "price": "42653176800"
+   }
+  },
+  {
+   "type": "Invested",
+   "tx": "0x8b74bc3874459abab9837eb63fc6daec3b7bf940c6563e3e5e8026097f6c9508",
+   "block": 67045159,
+   "time": "2026-12-03T20:48:20.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "stock": "0xb2000000000000000000005140976c5ae9998f71",
+    "usdcIn": "87016",
+    "unitsOut": "20400",
+    "navPrice": "42525600000"
+   }
+  },
+  {
+   "type": "ExpensePaid",
+   "tx": "0x61c8b64b3981deab259bbba9a0c997138ef3e53a1342bfcf46af9a13974c1a8c",
+   "block": 67045254,
+   "time": "2026-12-03T20:48:39.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "payee": "0xe32Aa460A49D3634AC918D416DdCF95315082d25",
+    "usdc": "450000",
+    "memo": "invoice"
+   }
+  },
+  {
+   "type": "Borrowed",
+   "tx": "0x5a2f381d47a0620d4daf3e8fccab15d675e1bd5fcb6984883f13840b0dedf6f4",
+   "block": 67045261,
+   "time": "2026-12-03T20:48:41.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "usdc": "51562",
+    "ltvBpsAfter": "2969"
+   }
+  },
+  {
+   "type": "Simulated",
+   "tx": "0xc88012e9b4bed660d1254f8b9a2aa106ace198039a4c6cc5a99abca51fc61115",
+   "block": 67045357,
+   "time": "2026-12-03T20:49:00.000Z",
+   "contract": "0xe9b8faf0905c8920dd4111e110d16a5c73d51d3a",
+   "data": {
+    "answer": "8973024349",
+    "at": "1796330940"
+   }
+  },
+  {
+   "type": "Simulated",
+   "tx": "0x6cb38e8c80dd8944658d915fc4ab2323a51463a8d9bb4fe278b2f7487318a1b8",
+   "block": 67045384,
+   "time": "2026-12-03T20:49:05.000Z",
+   "contract": "0xff9b8d2655179359949d42183e1d6e7f47e4c436",
+   "data": {
+    "answer": "25515360000",
+    "at": "1796330945"
+   }
+  },
+  {
+   "type": "Sold",
+   "tx": "0xe9f66ce4fb3526df5cd7890024e1cc5b66182f51e5413647895e58c3d1a302f1",
+   "block": 67045472,
+   "time": "2026-12-03T20:49:23.000Z",
+   "contract": "0x163e7b57c75bf15b760378cb013b3e123996e9fe",
+   "data": {
+    "stock": "0xB200000000000000000000d42281C9112FAe15B5",
+    "to": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+    "units": "18435",
+    "usdcOut": "16492",
+    "price": "8946105275"
+   }
+  },
+  {
+   "type": "Repaid",
+   "tx": "0xe9f66ce4fb3526df5cd7890024e1cc5b66182f51e5413647895e58c3d1a302f1",
+   "block": 67045472,
+   "time": "2026-12-03T20:49:23.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "usdc": "16492",
+    "source": "SALE"
+   }
+  },
+  {
+   "type": "Divested",
+   "tx": "0xe9f66ce4fb3526df5cd7890024e1cc5b66182f51e5413647895e58c3d1a302f1",
+   "block": 67045472,
+   "time": "2026-12-03T20:49:23.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "stock": "0xB200000000000000000000d42281C9112FAe15B5",
+    "units": "18435",
+    "usdcOut": "16492",
+    "navPrice": "8973024349",
+    "forced": false
+   }
+  },
+  {
+   "type": "SimulationCleared",
+   "tx": "0x095931247246a6aeb8e31bd9eebd7ca5ca409757daee7de6dbff9a94e579fd92",
+   "block": 67045514,
+   "time": "2026-12-03T20:49:31.000Z",
+   "contract": "0xe9b8faf0905c8920dd4111e110d16a5c73d51d3a",
+   "data": {}
+  },
+  {
+   "type": "SimulationCleared",
+   "tx": "0xe9baf04297c986fe8359bafa43beccf6bdc0a2047a0ccd1cd57500f73f6f9a20",
+   "block": 67045525,
+   "time": "2026-12-03T20:49:33.000Z",
+   "contract": "0xff9b8d2655179359949d42183e1d6e7f47e4c436",
+   "data": {}
+  },
+  {
+   "type": "Payment",
+   "tx": "0x990f4ea11bde8654c6c7220a652a5188965b263a1889b53a1133b79ef0d06b99",
+   "block": 67045608,
+   "time": "2026-12-03T20:49:50.000Z",
+   "contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+   "data": {
+    "ticker": "AAPL",
+    "usdc": "0.25",
+    "payer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+    "noteHash": "0xea6eb5f392accadb89a7cca04802491cbfa63eb9a58045ae1eeb84ffb882a086"
+   }
+  },
+  {
+   "type": "Repaid",
+   "tx": "0x23ea08eb468b01a33feefafb55a8c48fd89cd9e3d316b0b8ca43881f53a2977e",
+   "block": 67045615,
+   "time": "2026-12-03T20:49:51.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "usdc": "35070",
+    "source": "REVENUE"
+   }
+  },
+  {
+   "type": "RevenueBooked",
+   "tx": "0x23ea08eb468b01a33feefafb55a8c48fd89cd9e3d316b0b8ca43881f53a2977e",
+   "block": 67045615,
+   "time": "2026-12-03T20:49:51.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "amount": "250000",
+    "toRepay": "35070",
+    "toReserve": "214930",
+    "toInvestable": "0",
+    "toRetained": "0"
+   }
+  },
+  {
+   "type": "ExpensePaid",
+   "tx": "0x844911ae488a13f534a2b34b971aa74c53f67fd8e98bcfcad199b6e03efab118",
+   "block": 67045620,
+   "time": "2026-12-03T20:49:52.000Z",
+   "contract": "0xee0e5c199455f01c67f80f658a5c17ef9c0acb8a",
+   "data": {
+    "payee": "0xe32Aa460A49D3634AC918D416DdCF95315082d25",
+    "usdc": "20000",
+    "memo": "compute"
+   }
   }
  ],
- "notes": [],
+ "notes": [
+  {
+   "id": "GOOGL-2026-12-03T20:47:37.848Z",
+   "ticker": "GOOGL",
+   "hash": "0xf9e72e2290579b81015bf94d08343147919c30e99f9609ba26d73197d9aba0aa",
+   "score": 0,
+   "label": "hold",
+   "priceUsdc": "0.25",
+   "buyer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+   "paymentTx": "0x78a1bea86519239264397e637158d725c0dbd9bb45b91d0c57dc145e95b6ec48"
+  },
+  {
+   "id": "NVDA-2026-12-03T20:47:40.120Z",
+   "ticker": "NVDA",
+   "hash": "0xd917d3f3640941620d2812317c43791bd103e182203fa6ee07a1de2537dd17eb",
+   "score": 0,
+   "label": "hold",
+   "priceUsdc": "0.25",
+   "buyer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+   "paymentTx": "0x9d84a392eab363a36ea069e8212dfaf0cf13afab80075a68b8a7dc54cb913496"
+  },
+  {
+   "id": "TSLA-2026-12-03T20:47:42.323Z",
+   "ticker": "TSLA",
+   "hash": "0x303de033ebf4d4f6e01a8c9dcab178656303b05c2ecf00113d849ee12f6c6da6",
+   "score": 0,
+   "label": "hold",
+   "priceUsdc": "0.25",
+   "buyer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+   "paymentTx": "0xad71a9eabdf886161863a6da30b7ed982b86800b18cc341cb2eed18661ce174d"
+  },
+  {
+   "id": "AAPL-2026-12-03T20:48:05.549Z",
+   "ticker": "AAPL",
+   "hash": "0x816b079950685e92e1d512f2c3839cebb2b46c0ed0026b53eaa8fe2e8be5662b",
+   "score": -1,
+   "label": "reduce",
+   "priceUsdc": "0.25",
+   "buyer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+   "paymentTx": "0x5feb426a6580131273c4e9aedff2d5c1a29b1e1820dbc463bac095fcdd9e2894"
+  },
+  {
+   "id": "MSFT-2026-12-03T20:48:07.559Z",
+   "ticker": "MSFT",
+   "hash": "0x5ba1b6292213305e5fd3cf9d17d25ca67fed52de383dcc9319744eb074a4bd0c",
+   "score": -1,
+   "label": "reduce",
+   "priceUsdc": "0.25",
+   "buyer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+   "paymentTx": "0x3d9ec7e26e8f5ea20fba7ff4fd23e0ff4a81a4449b7dee1134a1b7b6f12eb6c5"
+  },
+  {
+   "id": "GOOGL-2026-12-03T20:48:10.284Z",
+   "ticker": "GOOGL",
+   "hash": "0xebe5e3949277fc55fff429a1c452e590a44613ef54b90dc9ba7dd6ecced945f1",
+   "score": 0,
+   "label": "hold",
+   "priceUsdc": "0.25",
+   "buyer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+   "paymentTx": "0xfee0e7d6c679d5e8b733586382996b5136cd0a261ca078a69dc16f0edc10f4d7"
+  },
+  {
+   "id": "AAPL-2026-12-03T20:49:48.060Z",
+   "ticker": "AAPL",
+   "hash": "0xea6eb5f392accadb89a7cca04802491cbfa63eb9a58045ae1eeb84ffb882a086",
+   "score": -1,
+   "label": "reduce",
+   "priceUsdc": "0.25",
+   "buyer": "0x56255f1cc1504CEA92adfDe83c7eec50EF218C74",
+   "paymentTx": "0x990f4ea11bde8654c6c7220a652a5188965b263a1889b53a1133b79ef0d06b99"
+  }
+ ],
  "cycles": [
   {
    "at": "2026-12-02T23:07:40.279Z",
@@ -245,17 +698,474 @@
    "portfolioValue": "0",
    "ltvPct": 0,
    "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A"
+  },
+  {
+   "at": "2026-12-03T20:46:15.253Z",
+   "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+   "sold": [],
+   "research": [
+    {
+     "ticker": "NVDA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0xf7b3326c278ee2f2fd55b9734238a3fe559e4e55faf7b4a3a3f61772c7cd530b"
+    },
+    {
+     "ticker": "TSLA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0xa3d79520501e9e4160a9bee69b4d6f364b5bd506949d881ab90701c9417be814"
+    },
+    {
+     "ticker": "AAPL",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x6a9b1b7c6fd9b96b169d830622815197eba2f9cb73e10118e7d12c514a2c6016"
+    },
+    {
+     "ticker": "MSFT",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x8b5ce5069aeef3c883e48193a70b8cebff8f1d5192140805920441ff35eb254e"
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x8a2c5220c8564c9ad8e95e9a899c95de28ff79a0fce1a8c192910d9dcc5e0eff"
+    }
+   ],
+   "decisions": [
+    {
+     "type": "SaleStopped",
+     "reason": "TSLA: research TSLA: HTTP 402 {}"
+    },
+    {
+     "type": "Hold",
+     "reason": "reserve 0 is below the floor but the stocks support no more credit"
+    },
+    {
+     "type": "Hold",
+     "reason": "no stock scores +1 or more with a fresh price"
+    }
+   ],
+   "txs": [
+    "0xcb2de7d88abf53ac0f2e4b80f924faae1a86154c222f42e8c954b8bbd75d1941",
+    "0x69475537e8368e79eb395b0e2b170e1ba35ed1f7f686fee55a25a5de50dd5dc9",
+    "0x1f2619e9a3f23474bbf6095daa9cdd73fbc355f07b8bc50578fd8bb79affe543",
+    "0x0aac6b89c6967acba692b0df920cb120d5a785a369cdf5a4f22774f331ad2cf7"
+   ],
+   "buckets": {
+    "reserve": "0",
+    "investable": "0",
+    "retained": "0",
+    "debt": "0"
+   },
+   "portfolioValue": "0",
+   "ltvPct": 0
+  },
+  {
+   "at": "2026-12-03T20:47:48.467Z",
+   "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+   "sold": [
+    "GOOGL",
+    "NVDA",
+    "TSLA"
+   ],
+   "research": [
+    {
+     "ticker": "NVDA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x4405e21a2104c44ba2cb80dd1b5e6002a305ba7c7d9810766606117a88707e7f"
+    },
+    {
+     "ticker": "TSLA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0xdbc40b4b5075ae872a59c28c52ae274259bc013c0269ad6c61be5f99d87dc8f4"
+    },
+    {
+     "ticker": "AAPL",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0xe2ec43d4e4da4bb689681b5a66e7f5c37229c3cb80d89adf617b166480faa930"
+    },
+    {
+     "ticker": "MSFT",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0xb8ee502bb73a92385189f815c34b0b1865280a0f11e369ec2a4a4b2563b984d9"
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x2644d96701303f65b87795ba2020072ce5f72f8745afa4a2d085d213f6c50b76"
+    }
+   ],
+   "decisions": [
+    {
+     "type": "Expense",
+     "usdc": "0.06",
+     "memo": "compute",
+     "payee": "0xe32Aa460A49D3634AC918D416DdCF95315082d25"
+    },
+    {
+     "type": "Hold",
+     "reason": "no stock scores +1 or more with a fresh price"
+    }
+   ],
+   "txs": [
+    "0x8b42c06cb816416f75f98656c583f7131f811f87da895cb11672d09be0c75555",
+    "0x92182f09f8ae9aff7082ce90c633c4e4eb3898a38bee1df631396a0ef00f947f",
+    "0x78a1bea86519239264397e637158d725c0dbd9bb45b91d0c57dc145e95b6ec48",
+    "0x9d84a392eab363a36ea069e8212dfaf0cf13afab80075a68b8a7dc54cb913496",
+    "0xad71a9eabdf886161863a6da30b7ed982b86800b18cc341cb2eed18661ce174d"
+   ],
+   "buckets": {
+    "reserve": "0.69",
+    "investable": "0",
+    "retained": "0",
+    "debt": "0"
+   },
+   "portfolioValue": "0",
+   "ltvPct": 0
+  },
+  {
+   "at": "2026-12-03T20:48:20.197Z",
+   "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+   "sold": [
+    "AAPL",
+    "MSFT",
+    "GOOGL"
+   ],
+   "research": [
+    {
+     "ticker": "NVDA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x35428fb18502e2fa56c2ebc8770276711fd4a71a4e9a53047483e2057b0f985a"
+    },
+    {
+     "ticker": "TSLA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x43f6802fae3318eb4b5deaae4a5c4d74c2f7eed005c6ba643180a7fc72bde47c"
+    },
+    {
+     "ticker": "AAPL",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0xfaf07cc2dbb46199474855c1eb81777997340670f01d110f5418b3bc555e6076"
+    },
+    {
+     "ticker": "MSFT",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x22fba3b54f1918144dd3947afbfa6122f4c9c64b272aab5a0ab37a4ec4509683"
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0xbdbb9948d51b0e3231efda4126a550776cd28a105620b0322649a4a274699d28"
+    }
+   ],
+   "decisions": [
+    {
+     "type": "Expense",
+     "usdc": "0.06",
+     "memo": "compute",
+     "payee": "0xe32Aa460A49D3634AC918D416DdCF95315082d25"
+    },
+    {
+     "type": "Refused",
+     "action": "invest 0.22 USDC in NVDA",
+     "rule": "WEIGHT_CAP",
+     "source": "checkInvest"
+    },
+    {
+     "type": "Invested",
+     "ticker": "NVDA",
+     "usdc": "0.08712",
+     "score": 0,
+     "noteHash": "0x35428fb18502e2fa56c2ebc8770276711fd4a71a4e9a53047483e2057b0f985a",
+     "demo": "MIN_SCORE=0: buys stocks the research rates below +1"
+    },
+    {
+     "type": "Refused",
+     "action": "invest 0.13288 USDC in TSLA",
+     "rule": "WEIGHT_CAP",
+     "source": "checkInvest"
+    },
+    {
+     "type": "Invested",
+     "ticker": "TSLA",
+     "usdc": "0.087016",
+     "score": 0,
+     "noteHash": "0x43f6802fae3318eb4b5deaae4a5c4d74c2f7eed005c6ba643180a7fc72bde47c",
+     "demo": "MIN_SCORE=0: buys stocks the research rates below +1"
+    },
+    {
+     "type": "Hold",
+     "reason": "investable 0.045864 USDC is below the 0.05 minimum ticket"
+    }
+   ],
+   "txs": [
+    "0x4c179099badfeb8a0439a924f1a87e996672689d4791b1b2655bd4404076f190",
+    "0x86e7575d23e4792827f0b9b1ee140594f66bdc5b94e98f9b0691eb27b78a81e7",
+    "0x247a4f0d83d2e11418085a256bab76d260cda188c212aab24609498f6d3a0713",
+    "0x8b74bc3874459abab9837eb63fc6daec3b7bf940c6563e3e5e8026097f6c9508",
+    "0x5feb426a6580131273c4e9aedff2d5c1a29b1e1820dbc463bac095fcdd9e2894",
+    "0x3d9ec7e26e8f5ea20fba7ff4fd23e0ff4a81a4449b7dee1134a1b7b6f12eb6c5",
+    "0xfee0e7d6c679d5e8b733586382996b5136cd0a261ca078a69dc16f0edc10f4d7"
+   ],
+   "buckets": {
+    "reserve": "0.94",
+    "investable": "0.045864",
+    "retained": "0.22",
+    "debt": "0"
+   },
+   "portfolioValue": "0.219474",
+   "ltvPct": 0
+  },
+  {
+   "at": "2026-12-03T20:48:41.306Z",
+   "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+   "sold": [],
+   "research": [
+    {
+     "ticker": "NVDA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x32daf87c0a6ac38cf624a46e1691ebbe4419d17728e009b06f6e536082699f55"
+    },
+    {
+     "ticker": "TSLA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x454df2ea7b60e44978c1de174a1b9501db773825997514a9815288a73d1a6956"
+    },
+    {
+     "ticker": "AAPL",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0xea18d2ce75bb48aab165cf619f36e0ee78a6f1bda69efdabe069318a94e9d187"
+    },
+    {
+     "ticker": "MSFT",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x9a7db7b6cc3ab9a357aa5a8d98ee2e02d12fec07efc7bc4804c1f05b623547a1"
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0xbcdcd39649301107bec38bf3a5ca5355b598a956b868831dd53575e6bed3301d"
+    }
+   ],
+   "decisions": [
+    {
+     "type": "Expense",
+     "usdc": "0.45",
+     "memo": "invoice",
+     "payee": "0xe32Aa460A49D3634AC918D416DdCF95315082d25",
+     "demo": "INVOICE_USDC: a one-off bill that drains the reserve"
+    },
+    {
+     "type": "Borrowed",
+     "usdc": "0.051562",
+     "reason": "reserve 0.49 below the 0.6 floor"
+    },
+    {
+     "type": "Hold",
+     "reason": "no stock scores +1 or more with a fresh price"
+    }
+   ],
+   "txs": [
+    "0x61c8b64b3981deab259bbba9a0c997138ef3e53a1342bfcf46af9a13974c1a8c",
+    "0x5a2f381d47a0620d4daf3e8fccab15d675e1bd5fcb6984883f13840b0dedf6f4"
+   ],
+   "buckets": {
+    "reserve": "0.541562",
+    "investable": "0.045864",
+    "retained": "0.22",
+    "debt": "0.051562"
+   },
+   "portfolioValue": "0.219474",
+   "ltvPct": 29.69
+  },
+  {
+   "at": "2026-12-03T20:49:22.840Z",
+   "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+   "sold": [],
+   "research": [
+    {
+     "ticker": "NVDA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0xc6260322d6adb3ed4e0cfb4f3bd61b48854c33dcb2c989e50ca633776fd61893"
+    },
+    {
+     "ticker": "TSLA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0xd9f09d4e8b9c36824a04ed9cf9fea6224f60265f6da3f7089dae8f6c903ec8e8"
+    },
+    {
+     "ticker": "AAPL",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x6e64a998a0b5cc7ee9aac8f748f3d4f1065b25e97c9b49e2c95196a0512816f3"
+    },
+    {
+     "ticker": "MSFT",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x7f66d8ca1dbbdd58f59919b7facb459261dc93f1cf521f128c2efa16196bc73e"
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x2eaaeb26ebaa2c3b384d76e6424099d1486a66f708b1b9e5a487de2c010ba812"
+    }
+   ],
+   "decisions": [
+    {
+     "type": "Hold",
+     "reason": "reserve 0.541562 is below the floor but the stocks support no more credit"
+    },
+    {
+     "type": "Deleveraged",
+     "ticker": "NVDA",
+     "usdc": "0.016492",
+     "reason": "LTV 49.49 % above the 45 % level"
+    },
+    {
+     "type": "Hold",
+     "reason": "deleveraged this cycle: no new purchases until the next cycle"
+    }
+   ],
+   "txs": [
+    "0xe9f66ce4fb3526df5cd7890024e1cc5b66182f51e5413647895e58c3d1a302f1"
+   ],
+   "buckets": {
+    "reserve": "0.541562",
+    "investable": "0.045864",
+    "retained": "0.22",
+    "debt": "0.03507"
+   },
+   "portfolioValue": "0.133488",
+   "ltvPct": 40.02
+  },
+  {
+   "at": "2026-12-03T20:49:53.675Z",
+   "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
+   "sold": [
+    "AAPL"
+   ],
+   "research": [
+    {
+     "ticker": "NVDA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x71a697da00d824def802a403492bcf435a05cd50b99dcd74d5a30be8bdcdc406"
+    },
+    {
+     "ticker": "TSLA",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x472437410c1e3e7480a41accd4379d9691ddc5ad8b1e268dac8f38bd99434e2c"
+    },
+    {
+     "ticker": "AAPL",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0xb1c705dbe23d661633986898024681bad5beeb4ff6883cd04da7db7c446a354f"
+    },
+    {
+     "ticker": "MSFT",
+     "score": -1,
+     "label": "reduce",
+     "tradeable": true,
+     "hash": "0x500a085e0773bae4b4aca47e1217975cbe3e0e84c99fe0525cb7b21932965171"
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 0,
+     "label": "hold",
+     "tradeable": true,
+     "hash": "0x208d10e0da90c8fc044c372e53a0cf6c91c1ff818df0f7b0bf6d45280a85522a"
+    }
+   ],
+   "decisions": [
+    {
+     "type": "Expense",
+     "usdc": "0.02",
+     "memo": "compute",
+     "payee": "0xe32Aa460A49D3634AC918D416DdCF95315082d25"
+    },
+    {
+     "type": "Hold",
+     "reason": "no stock scores +1 or more with a fresh price"
+    }
+   ],
+   "txs": [
+    "0x23ea08eb468b01a33feefafb55a8c48fd89cd9e3d316b0b8ca43881f53a2977e",
+    "0x844911ae488a13f534a2b34b971aa74c53f67fd8e98bcfcad199b6e03efab118",
+    "0x990f4ea11bde8654c6c7220a652a5188965b263a1889b53a1133b79ef0d06b99"
+   ],
+   "buckets": {
+    "reserve": "0.736492",
+    "investable": "0.045864",
+    "retained": "0.22",
+    "debt": "0"
+   },
+   "portfolioValue": "0.191905",
+   "ltvPct": 0
   }
  ],
- "updatedAt": "2026-12-03T17:45:39.054Z",
+ "updatedAt": "2026-12-03T20:49:53.675Z",
  "chainId": 84532,
  "contracts": {
   "vault": "0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A",
-  "desk": "0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3",
+  "desk": "0x163e7b57c75bf15b760378CB013b3E123996E9fe",
   "creditPool": "0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8",
   "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
   "owner": "0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031",
   "agent": "0x1C051e9dA63f25AFB604db454B97B68B8F400732",
+  "keeper": "0x7c1471eb6e3B0bF8Af70345A138D2632aF4aaf59",
   "vendor": "0xe32Aa460A49D3634AC918D416DdCF95315082d25",
   "builderCode": "bc_nysnamt2",
   "stocks": {
@@ -285,5 +1195,6 @@
     "token": "0xb2000000000000000000005140976c5ae9998f71"
    }
   }
- }
+ },
+ "shockLogsScannedTo": 67045624
 }
