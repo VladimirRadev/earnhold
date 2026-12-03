@@ -12,7 +12,7 @@ export function ruleOf(err) {
   return r?.data?.errorName === 'MandateViolation' ? rule(r.data.args[0]) : null
 }
 
-export async function runTreasurer(c, d, { notes, notesSold }) {
+export async function runTreasurer(c, d, { notes, notesSold, invoice = 0n }) {
   const V = { address: d.vault, abi: abi.vault }
   const read = (functionName, args = []) => c.pub.readContract({ ...V, functionName, args })
   const receipts = []
@@ -35,19 +35,61 @@ export async function runTreasurer(c, d, { notes, notesSold }) {
   const balance = await c.pub.readContract({ address: d.usdc, abi: abi.erc20, functionName: 'balanceOf', args: [d.vault] })
   if (balance > (await read('booked'))) await attempt('sync', { ...V, functionName: 'sync' })
 
-  // 2. Operating costs come first: the compute bill for the notes just sold, paid from the reserve.
-  if (notesSold > 0) {
-    const bill = COST_PER_NOTE * BigInt(notesSold)
-    const r = await attempt(`pay ${usd(bill)} USDC compute bill`, {
-      ...V, functionName: 'payExpense', args: [d.vendor, bill, stringToHex('compute', { size: 32 })],
+  // 2. Operating costs come first: the compute bill for the notes just sold (and any invoice), from the reserve.
+  const bills = [
+    ['compute', COST_PER_NOTE * BigInt(notesSold)],
+    ['invoice', invoice],
+  ].filter(([, amount]) => amount > 0n)
+  for (const [memo, bill] of bills) {
+    const r = await attempt(`pay ${usd(bill)} USDC ${memo} bill`, {
+      ...V, functionName: 'payExpense', args: [d.vendor, bill, stringToHex(memo, { size: 32 })],
     })
-    if (r) decisions.push({ type: 'Expense', usdc: usd(bill), payee: d.vendor })
+    if (r) decisions.push({ type: 'Expense', usdc: usd(bill), memo, payee: d.vendor })
   }
 
-  // 3. Invest the investable bucket by research score, inside the mandate.
   const m = await read('mandate')
-  const ranked = notes.filter((n) => n.opinion.tradeable && n.opinion.score >= 1).sort((a, b) => b.opinion.score - a.opinion.score)
-  if (!ranked.length) decisions.push({ type: 'Hold', reason: 'no stock scores +1 or more with a fresh price' })
+  let deleveraged = false
+  if (d.creditPool) {
+    // 3. Working capital: a reserve below its floor is refilled on credit, inside the borrow LTV.
+    const [reserve, , , debt] = await read('buckets')
+    if (reserve < m.reserveFloor) {
+      const collateral = await read('collateralValue')
+      const room = (collateral * BigInt(m.maxBorrowLtvBps)) / 10_000n - debt
+      let amount = m.reserveTarget - reserve
+      if (room < amount) amount = room > 0n ? (room * 99n) / 100n : 0n
+      if (amount >= 10_000n) {
+        const r = await attempt(`borrow ${usd(amount)} USDC against the stocks`, { ...V, functionName: 'borrow', args: [amount] })
+        if (r) decisions.push({ type: 'Borrowed', usdc: usd(amount), reason: `reserve ${usd(reserve)} below the ${usd(m.reserveFloor)} floor` })
+      } else {
+        decisions.push({ type: 'Hold', reason: `reserve ${usd(reserve)} is below the floor but the stocks support no more credit` })
+      }
+    }
+
+    // 4. Collateral drop: above the deleverage LTV, sell the largest holding just enough to get back under it.
+    const ltv = await read('ltvBps')
+    if (ltv > BigInt(m.deleverageLtvBps)) {
+      const [, , , debtNow] = await read('buckets')
+      const collateral = await read('collateralValue')
+      const target = BigInt(m.deleverageLtvBps) - 500n
+      const need = (debtNow * 10_000n - target * collateral) / (10_000n - target) // repay R: (D-R)/(C-R) = target
+      const held = await Promise.all(d.stockList.map(async (s) => ({ s, h: await read('holding', [s.mirrorToken]) })))
+      const big = held.sort((a, b) => (b.h[2] > a.h[2] ? 1 : -1))[0]
+      const [perToken] = await c.pub.readContract({ address: d.desk, abi: abi.desk, functionName: 'quoteSell', args: [big.s.mirrorToken, 100_000_000n] })
+      let units = (need * 100_000_000n) / perToken + 1n
+      if (units > big.h[0]) units = big.h[0]
+      const [out] = await c.pub.readContract({ address: d.desk, abi: abi.desk, functionName: 'quoteSell', args: [big.s.mirrorToken, units] })
+      const r = await attempt(`sell ${big.s.ticker} to repay debt`, { ...V, functionName: 'divest', args: [big.s.mirrorToken, units, (out * 995n) / 1000n] })
+      deleveraged = Boolean(r)
+      if (r) decisions.push({ type: 'Deleveraged', ticker: big.s.ticker, usdc: usd(out), reason: `LTV ${Number(ltv) / 100} % above the ${m.deleverageLtvBps / 100} % level` })
+    }
+    // Debt is repaid by the revenue waterfall and by stock sales; the investable bucket stays earmarked for stocks.
+  }
+
+  // 5. Invest the investable bucket by research score, inside the mandate.
+  // After a forced reduction the agent waits a cycle instead of buying back at the same price.
+  const ranked = deleveraged ? [] : notes.filter((n) => n.opinion.tradeable && n.opinion.score >= 1).sort((a, b) => b.opinion.score - a.opinion.score)
+  if (deleveraged) decisions.push({ type: 'Hold', reason: 'deleveraged this cycle: no new purchases until the next cycle' })
+  else if (!ranked.length) decisions.push({ type: 'Hold', reason: 'no stock scores +1 or more with a fresh price' })
   for (const n of ranked) {
     const stock = d.stockList.find((s) => s.ticker === n.ticker)
     const [, investable] = await read('buckets')

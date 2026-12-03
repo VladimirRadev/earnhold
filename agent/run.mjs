@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { formatUnits, hexToString, parseEventLogs } from 'viem'
-import { abi, clients, env, loadAccount, loadDeployment } from './lib/chain.mjs'
+import { abi, builderCode, clients, env, loadAccount, loadDeployment } from './lib/chain.mjs'
 import { runKeeper } from './lib/keeper.mjs'
 import { startSeller } from './lib/seller.mjs'
 import { buyNotes } from './lib/buyer.mjs'
@@ -52,7 +52,8 @@ for (const s of sold) {
 log(`sales: ${sales.map((s) => `${s.ticker} ${formatUnits(s.amount, 6)} USDC ${s.r.transactionHash}`).join(', ') || 'none'}`)
 
 // 4. Treasurer: book revenue, pay costs, invest inside the mandate.
-const t = await runTreasurer(c, d, { notes, notesSold: sales.length })
+const invoice = BigInt(Math.round(Number(process.env.INVOICE_USDC ?? 0) * 1e6)) // demo: a one-off bill that drains the reserve
+const t = await runTreasurer(c, d, { notes, notesSold: sales.length, invoice })
 receipts.push(...t.receipts)
 decisions.push(...t.decisions)
 for (const x of decisions) log('decision:', JSON.stringify(x))
@@ -82,6 +83,7 @@ for (const s of sales) {
   activity.notes.push({ id: s.note.id, ticker: s.ticker, hash: s.note.hash, score: s.note.opinion.score, label: s.note.opinion.label, priceUsdc: formatUnits(s.amount, 6), buyer: buyer.address, paymentTx: s.r.transactionHash })
 }
 const [reserve, investable, retained, debt] = await c.pub.readContract({ address: d.vault, abi: abi.vault, functionName: 'buckets' })
+const ltv = await c.pub.readContract({ address: d.vault, abi: abi.vault, functionName: 'ltvBps' })
 const portfolio = await c.pub.readContract({ address: d.vault, abi: abi.vault, functionName: 'portfolioValue' })
 activity.cycles.push({
   at: new Date().toISOString(),
@@ -90,10 +92,11 @@ activity.cycles.push({
   decisions,
   buckets: { reserve: formatUnits(reserve, 6), investable: formatUnits(investable, 6), retained: formatUnits(retained, 6), debt: formatUnits(debt, 6) },
   portfolioValue: formatUnits(portfolio, 6),
+  ltvPct: ltv > 10n ** 18n ? null : Number(ltv) / 100,
 })
 activity.updatedAt = new Date().toISOString()
 activity.chainId = d.chainId
-activity.contracts = { vault: d.vault, desk: d.desk, usdc: d.usdc, owner: d.owner, agent: d.agent, vendor: d.vendor, stocks: d.stocks }
+activity.contracts = { vault: d.vault, desk: d.desk, creditPool: d.creditPool, usdc: d.usdc, owner: d.owner, agent: d.agent, vendor: d.vendor, builderCode, stocks: d.stocks }
 activity.events = activity.events.slice(-500)
 activity.notes = activity.notes.slice(-200)
 activity.cycles = activity.cycles.slice(-200)

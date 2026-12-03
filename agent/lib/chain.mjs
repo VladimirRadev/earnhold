@@ -15,6 +15,7 @@ export const abi = {
   vault: json(join(ROOT, 'agent/abi/EarnholdVault.json')),
   desk: json(join(ROOT, 'agent/abi/MockStockDesk.json')),
   oracle: json(join(ROOT, 'agent/abi/NavMirrorOracle.json')),
+  pool: json(join(ROOT, 'agent/abi/CreditPool.json')),
   erc20: erc20Abi,
 }
 
@@ -57,7 +58,8 @@ export function clients(account) {
 
 // ERC-8021 attribution: every agent transaction carries its Base Builder Code (config/builder-code.json).
 const codeFile = join(ROOT, 'config/builder-code.json')
-export const builderSuffix = existsSync(codeFile) ? Attribution.toDataSuffix({ codes: [json(codeFile).builderCode] }) : undefined
+export const builderCode = existsSync(codeFile) ? json(codeFile).builderCode : null
+export const builderSuffix = builderCode ? Attribution.toDataSuffix({ codes: [builderCode] }) : undefined
 
 /** Sends a contract write with the Builder Code suffix, waits for the receipt, throws on revert. */
 export async function send(c, request) {
