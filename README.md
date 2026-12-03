@@ -55,12 +55,16 @@ trade. It is not re-checked onchain after every action.
 ## How x402 is used
 
 - Seller (`agent/lib/seller.mjs`): `@x402/express` middleware, scheme `exact`, network `eip155:84532`, asset Base
-  Sepolia USDC `0x036CbD53842c5426634e7929541eC2318f3dCF7e`, `payTo` = the vault contract. On Base Sepolia the public
-  facilitator `https://x402.org/facilitator` verifies and settles. A failed research request (4xx/5xx) is not settled.
+  Sepolia USDC `0x036CbD53842c5426634e7929541eC2318f3dCF7e`, `payTo` = the vault contract. The seller runs the x402
+  facilitator in-process (`x402Facilitator` + `registerExactEvmScheme` from the official packages): it verifies the
+  buyer's signed EIP-3009 authorization and submits it onchain, and the agent key pays the gas. A public facilitator
+  can be used with `FACILITATOR=https://x402.org/facilitator`, but on 3 Dec 2026 that one could not settle on Base
+  Sepolia because its own account had no test ETH ("The total cost (gas * gas fee + value) of executing this
+  transaction exceeds the balance of the account"; first live cycle of 3 Dec in `docs/activity.json`). A failed
+  research request (4xx/5xx) is not settled.
 - Buyer (`agent/lib/buyer.mjs`): `@x402/fetch` with spend rules applied before anything is signed: only this network and
   asset, only the vault as payee, at most 0.50 USDC per payment and 1.00 USDC per session.
-- Fork tests use an in-process facilitator (`x402Facilitator` + `registerExactEvmScheme`) so the same code path settles
-  on a local fork.
+- Fork tests use the same in-process facilitator, so the same code path settles on a local fork.
 
 ## What is real and what is simulated
 
@@ -69,7 +73,7 @@ trade. It is not re-checked onchain after every action.
 | Prices | **Real.** The keeper copies each round (id, answer, `updatedAt`) of Coinbase's Chainlink NAV feeds on Base mainnet to a mirror oracle on Sepolia, unchanged, so prices freeze at night, on weekends and during corporate actions exactly as on mainnet. |
 | Stock tokens | **Base's own standard.** Five B20 Asset tokens (tNVDAc, tTSLAc, tAAPLc, tMSFTc, tGOOGLc, 8 decimals) created through the B20 factory precompile. They have no value, are not issued by Coinbase, and give no shareholder rights. Coinbase tokenized stocks exist only on Base mainnet. |
 | Research data | **Real.** Coinbase Tokenized Stocks API, mainnet NAV history, DexScreener pools. |
-| Payments | **Real x402** on Base Sepolia with Circle test USDC, settled onchain by the public `x402.org` facilitator straight into the vault. |
+| Payments | **Real x402** on Base Sepolia with Circle test USDC, settled onchain straight into the vault by the seller's in-process x402 facilitator (the agent key pays the gas). |
 | Customer | **Our own scripted buyer.** Every paying customer so far is one buyer key we control ([`0x56255f1c…`](https://sepolia.basescan.org/address/0x56255f1cc1504CEA92adfDe83c7eec50EF218C74)), run inside each cycle by `agent/lib/buyer.mjs` with 20 test USDC from the Circle faucet. The revenue is real x402 settlement, but not from an outside customer. |
 | Research API | **Not public.** The seller (`agent/lib/seller.mjs`) listens on `127.0.0.1` only while a cycle runs; there is no public endpoint to call. |
 | Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. It accepts `buy` and `sell` only from the vault. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
@@ -128,9 +132,10 @@ Submissions close on 13 Dec 2026 at 01:59 Sofia time (12 Dec, 23:59 UTC); the ag
   ([tx](https://sepolia.basescan.org/tx/0x7d0bbe2f1fcb19b2fab2858fbb3e991eb0a05ab212e96c47cab485788c813388)), 0.0008 ETH to the keeper
   ([tx](https://sepolia.basescan.org/tx/0xdc80d289e2074b1a0951357c7e2b472dd2f0aff95fc0110ed5f0e16ecc3c70df)) and 0.00003 ETH to the buyer for its
   one pool-seed transfer ([tx](https://sepolia.basescan.org/tx/0xcfb26e43362de5a335d905c0869b26058ce526146995e4ac2a175dec16315f03)). A transaction
-  costs about 0.0000035 ETH, mostly the L1 data fee. Per cycle the agent sends 2 to 4 (book revenue, pay the bill, up to
-  two purchases) and the keeper up to 5 on market days, so 40 cycles until the deadline need about 0.0006 ETH for each.
-  x402 payments cost the buyer no gas: the facilitator settles the signed EIP-3009 authorization.
+  costs 0.000001 to 0.0000035 ETH, mostly the L1 data fee. Per cycle the agent sends 3 to 5 (settle the sale, book
+  revenue, pay the bill, up to two purchases) and the keeper up to 5 on market days, so 40 cycles until the deadline
+  need at most about 0.0007 ETH each. x402 payments cost the buyer no gas: the agent's in-process facilitator submits
+  the buyer's signed EIP-3009 authorization.
 
 ## Contracts on Base Sepolia (chain 84532)
 

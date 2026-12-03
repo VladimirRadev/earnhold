@@ -23,7 +23,10 @@ export async function buyNotes({ baseUrl, tickers, account, payTo, sessionCap = 
     // Stop at the first refusal or failure, but keep what was already paid for.
     try {
       const res = await pay(`${baseUrl}/research/${ticker}`)
-      if (!res.ok) throw new Error(`research ${ticker}: HTTP ${res.status} ${await res.text()}`)
+      if (!res.ok) {
+        const pr = res.headers.get('PAYMENT-RESPONSE') // why a settlement failed, e.g. the facilitator has no gas
+        throw new Error(`research ${ticker}: HTTP ${res.status} ${pr ? decodePaymentResponseHeader(pr).errorReason : await res.text()}`)
+      }
       const note = await res.json()
       const settle = decodePaymentResponseHeader(res.headers.get('PAYMENT-RESPONSE'))
       bought.push({ ticker, note, paymentTx: settle.transaction, payer: settle.payer ?? account.address })

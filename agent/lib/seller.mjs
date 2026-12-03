@@ -13,7 +13,8 @@ import { buildNote, fetchInputs } from './research.mjs'
 
 export const NETWORK = 'eip155:84532'
 
-/** In-process facilitator for fork tests: verifies the signature and settles with `account` paying gas. */
+/** In-process facilitator (official x402 packages): verifies the buyer's EIP-3009 signature and settles it onchain
+ *  with `account` paying the gas. Used live and on forks. */
 function localFacilitator(account) {
   const wallet = createWalletClient({ account, chain: baseSepolia, transport: http(env.rpcUrl) }).extend(publicActions)
   const f = registerExactEvmScheme(new x402Facilitator(), {

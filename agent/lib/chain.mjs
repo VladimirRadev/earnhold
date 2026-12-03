@@ -26,7 +26,9 @@ export const env = {
   mainnetRpcUrl: process.env.MAINNET_RPC_URL ?? 'https://mainnet.base.org',
   deployment: process.env.DEPLOYMENT ?? join(ROOT, 'deployments/base-sepolia.json'),
   activityOut: process.env.ACTIVITY_OUT ?? join(ROOT, 'docs/activity.json'),
-  facilitator: process.env.FACILITATOR ?? 'https://x402.org/facilitator', // "local" = in-process (fork tests)
+  // "local": the seller verifies and settles in-process, the agent key pays the gas. A URL (https://x402.org/facilitator)
+  // uses a public facilitator; on 3 Dec 2026 that one had no Base Sepolia ETH and every settlement failed.
+  facilitator: process.env.FACILITATOR ?? 'local',
   port: Number(process.env.PORT ?? 4021),
   priceUsd: process.env.NOTE_PRICE ?? '$0.25',
 }
