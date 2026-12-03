@@ -57,7 +57,7 @@ const plain = (v) => {
  * keeper / research / sell / treasurer are injectable for tests.
  */
 export async function runCycle({
-  d, c, kc, buyer, activityOut, perCycle = 1, invoice = 0n, log = console.log, logs = c.logs,
+  d, c, kc, buyer, activityOut, perCycle = 1, invoice = 0n, minScore = 1, log = console.log, logs = c.logs,
   keeper = runKeeper, research = researchAll, sell = sellNotes, treasurer = runTreasurer,
 }) {
   const activity = existsSync(activityOut) ? JSON.parse(readFileSync(activityOut, 'utf8')) : { events: [], notes: [], cycles: [] }
@@ -105,7 +105,7 @@ export async function runCycle({
     log(`sales: ${sales.map((s) => `${s.ticker} ${s.amount == null ? '?' : formatUnits(s.amount, 6)} USDC ${s.tx}`).join(', ') || 'none'}`)
 
     // 4. Treasurer: book revenue, pay costs, invest inside the mandate.
-    await step('treasurer', () => treasurer(c, d, { notes, notesSold: sales.length, invoice, receipts, decisions }))
+    await step('treasurer', () => treasurer(c, d, { notes, notesSold: sales.length, invoice, minScore, receipts, decisions }))
 
     // 5. Demo shocks set by the owner since the last cycle, so the dashboard can label them.
     await step('demo shock scan', () => scanShocks(logs, d, scan))

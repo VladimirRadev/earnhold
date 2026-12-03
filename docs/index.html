@@ -212,14 +212,16 @@ async function render(act) {
 
   // Decisions (latest cycle first), including refusals
   const ds = act.cycles.slice().reverse().flatMap((c) => c.decisions.map((d) => ({ at: c.at, d })))
-  const say = ({ d }) => {
+  const say = (x) => say1(x) + (x.d.demo ? ` <span class="tag refused" title="${esc(x.d.demo)}">demo setting</span>${esc(x.d.demo)}` : '')
+  const say1 = ({ d }) => {
     if (d.type === 'Refused') return `<span class="tag refused">refused</span>${esc(d.action)}: rule <b>${esc(d.rule)}</b>`
-    if (d.type === 'Invested') return `<span class="tag invested">invested</span>${esc(d.usdc)} USDC in ${esc(d.ticker)} (research score +${d.score}, note <span class="mono">${short(d.noteHash)}</span>)`
+    if (d.type === 'Invested') return `<span class="tag invested">invested</span>${esc(d.usdc)} USDC in ${esc(d.ticker)} (research score ${d.score > 0 ? '+' : ''}${d.score}, note <span class="mono">${short(d.noteHash)}</span>)`
     if (d.type === 'Expense') return `<span class="tag">expense</span>paid ${esc(d.usdc)} USDC ${esc(d.memo ?? 'compute')} bill from the reserve`
     if (d.type === 'Borrowed') return `<span class="tag">borrowed</span>${esc(d.usdc)} USDC against the stocks: ${esc(d.reason)}`
     if (d.type === 'Deleveraged') return `<span class="tag refused">deleveraged</span>sold ${esc(d.ticker)} for ${esc(d.usdc)} USDC to repay debt: ${esc(d.reason)}`
     if (d.type === 'Hold') return `<span class="tag">hold</span>${esc(d.reason)}`
     if (d.type === 'Skip') return `<span class="tag">skip</span>${esc(d.ticker)}: ${esc(d.reason)}`
+    if (d.type === 'Failed') return `<span class="tag refused">failed</span>${esc(d.action)}: ${esc(d.error)}${d.tx ? ` · ${txl(d.tx, 'tx')}` : ''}`
     if (d.type === 'SaleStopped') return `<span class="tag refused">customer stopped</span>${esc(d.reason)}`
     return `<span class="tag">${esc(d.type)}</span>${esc(JSON.stringify(d))}`
   }

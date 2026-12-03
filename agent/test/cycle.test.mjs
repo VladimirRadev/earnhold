@@ -148,3 +148,16 @@ test('demo shocks sent by the owner are read from the chain logs, once, so the d
   assert.deepEqual({ tx: ev[0].tx, block: ev[0].block, contract: ev[0].contract, answer: ev[0].data.answer }, { tx: hash(0x51), block: 60_000, contract: a(2), answer: '9000000000' })
   assert.equal(act.shockLogsScannedTo, 120_000)
 })
+
+test('demo settings are disclosed in the record: MIN_SCORE buys hold-rated stocks, INVOICE_USDC drains the reserve', async () => {
+  const hold = { ...note, opinion: { ...note.opinion, score: 0, label: 'hold' } }
+  const quiet = { ...reads, buckets: [700_000n, 200_000n, 0n, 0n] }
+  const normal = fakeChain({ reads: quiet })
+  await runTreasurer(normal, d, { notes: [hold], notesSold: 0 })
+  assert.ok(!normal.sent.includes('invest')) // the rule: only +1 or better
+  const demo = fakeChain({ reads: quiet })
+  const t = await runTreasurer(demo, d, { notes: [hold], notesSold: 0, minScore: 0, invoice: 450_000n })
+  assert.ok(demo.sent.includes('invest'))
+  assert.match(t.decisions.find((x) => x.type === 'Invested').demo, /MIN_SCORE=0/)
+  assert.match(t.decisions.find((x) => x.memo === 'invoice').demo, /INVOICE_USDC/)
+})

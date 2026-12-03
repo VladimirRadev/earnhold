@@ -22,8 +22,10 @@ export function reasonOf(err) {
 // Errors of the contracts the vault calls, so their reverts decode by name.
 const calleeErrors = [...abi.pool, ...abi.desk].filter((x) => x.type === 'error')
 
-/** Pass `receipts` / `decisions` arrays to keep everything already sent even if this function fails. */
-export async function runTreasurer(c, d, { notes, notesSold, invoice = 0n, receipts = [], decisions = [] }) {
+/** Pass `receipts` / `decisions` arrays to keep everything already sent even if this function fails.
+ *  Demo settings, disclosed on every decision they cause: `invoice` (a one-off bill that drains the reserve) and
+ *  `minScore` below 1 (buys stocks the research rates below +1). */
+export async function runTreasurer(c, d, { notes, notesSold, invoice = 0n, minScore = 1, receipts = [], decisions = [] }) {
   const V = { address: d.vault, abi: abi.vault }
   const read = (functionName, args = []) => c.pub.readContract({ ...V, functionName, args })
   // Every revert or send failure is recorded and the treasurer moves on to its next step.
@@ -65,7 +67,7 @@ export async function runTreasurer(c, d, { notes, notesSold, invoice = 0n, recei
       const r = await attempt(`pay ${usd(bill)} USDC ${memo} bill`, {
         ...V, functionName: 'payExpense', args: [d.vendor, bill, stringToHex(memo, { size: 32 })],
       })
-      if (r) decisions.push({ type: 'Expense', usdc: usd(bill), memo, payee: d.vendor })
+      if (r) decisions.push({ type: 'Expense', usdc: usd(bill), memo, payee: d.vendor, ...(memo === 'invoice' && { demo: 'INVOICE_USDC: a one-off bill that drains the reserve' }) })
     }
 
     const m = await read('mandate')
@@ -108,9 +110,10 @@ export async function runTreasurer(c, d, { notes, notesSold, invoice = 0n, recei
 
     // 5. Invest the investable bucket by research score, inside the mandate.
     // After a forced reduction the agent waits a cycle instead of buying back at the same price.
-    const ranked = deleveraged ? [] : notes.filter((n) => n.opinion.tradeable && n.opinion.score >= 1).sort((a, b) => b.opinion.score - a.opinion.score)
+    const ranked = deleveraged ? [] : notes.filter((n) => n.opinion.tradeable && n.opinion.score >= minScore).sort((a, b) => b.opinion.score - a.opinion.score)
+    const demo = minScore < 1 ? { demo: `MIN_SCORE=${minScore}: buys stocks the research rates below +1` } : {}
     if (deleveraged) decisions.push({ type: 'Hold', reason: 'deleveraged this cycle: no new purchases until the next cycle' })
-    else if (!ranked.length) decisions.push({ type: 'Hold', reason: 'no stock scores +1 or more with a fresh price' })
+    else if (!ranked.length) decisions.push({ type: 'Hold', reason: `no stock scores ${minScore > 0 ? '+' : ''}${minScore} or more with a fresh price` })
     for (const n of ranked) {
       const stock = d.stockList.find((s) => s.ticker === n.ticker)
       const [, investable] = await read('buckets')
@@ -131,7 +134,7 @@ export async function runTreasurer(c, d, { notes, notesSold, invoice = 0n, recei
       }
       const [units] = await c.pub.readContract({ address: d.desk, abi: abi.desk, functionName: 'quoteBuy', args: [stock.mirrorToken, amount] })
       const r = await attempt(`invest ${usd(amount)} USDC in ${n.ticker}`, { ...V, functionName: 'invest', args: [stock.mirrorToken, amount, (units * 995n) / 1000n] })
-      if (r) decisions.push({ type: 'Invested', ticker: n.ticker, usdc: usd(amount), score: n.opinion.score, noteHash: n.hash })
+      if (r) decisions.push({ type: 'Invested', ticker: n.ticker, usdc: usd(amount), score: n.opinion.score, noteHash: n.hash, ...demo })
     }
   }
 }
