@@ -128,7 +128,7 @@ export async function runCycle({
     }
     const eventAbi = [...abi.vault, ...abi.desk, ...abi.oracle].filter((x) => x.type === 'event')
     const fresh = []
-    const add = async (ev, tx, bn) => fresh.push({ type: ev.eventName, tx, block: Number(bn), time: await timeOf(bn), contract: ev.address, data: plain(ev.args) })
+    const add = async (ev, tx, bn) => fresh.push({ type: ev.eventName, tx, block: Number(bn), time: await timeOf(bn), contract: ev.address, data: plain(ev.args ?? {}) })
     for (const l of scan.found) await add(l, l.transactionHash, l.blockNumber)
     for (const r of receipts) {
       for (const ev of parseEventLogs({ abi: eventAbi, logs: r.logs })) await add(ev, r.transactionHash, r.blockNumber)
