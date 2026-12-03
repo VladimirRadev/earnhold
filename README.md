@@ -9,11 +9,13 @@ inside its owner's mandate, and when its reserve runs low it can borrow working 
 Built for Base "Stocks Maxxing", track **Agentic Stock Finance** (ideas 2.1 "agents that earn their stock treasury" and
 2.3 "stock-backed working capital for agents"). Runs on **Base Sepolia**.
 
-Live dashboard: `docs/index.html` (GitHub Pages). Everything below links to verifiable transactions.
+Live dashboard: **https://vladimirradev.github.io/earnhold/** (GitHub Pages, published by the agent workflow from
+`docs/index.html`). Everything below links to verifiable transactions.
 
 ## The loop
 
-1. **Useful work.** A customer agent calls `GET /research/NVDA`. The server answers `402 Payment Required` with a
+1. **Useful work.** A customer calls `GET /research/NVDA`. In this demo the customer is our own scripted buyer key
+   (see "What is real and what is simulated"). The server answers `402 Payment Required` with a
    price of 0.25 USDC payable to the vault contract. The customer signs a USDC transfer authorization (EIP-3009); the
    x402 facilitator settles it onchain, and the note is returned.
 2. **Revenue is booked.** Anyone can call `sync()`. New USDC is split in a fixed order:
@@ -43,9 +45,12 @@ Live dashboard: `docs/index.html` (GitHub Pages). Everything below links to veri
 | `repay` | only from the investable bucket (`INVESTABLE_EXCEEDED`) |
 | `forceDeleverage` (anyone) | LTV above 60 % (`NOT_LIQUIDATABLE`); every held stock has a fresh price, never against a frozen feed (`STALE_PRICE`); at most the debt's worth of stock (`FORCE_TOO_LARGE`) |
 
-`checkInvest(stock, amount)` returns the first rule a trade would break, so the agent and the dashboard can show a
-refusal before anything is sent. Accounting invariant, checked in the tests after every action: `booked` equals the
-vault's USDC balance, and unsynced revenue is never absorbed by a trade.
+`checkInvest(stock, amount)` returns the first rule a trade would break. The agent calls it before every purchase and
+writes each refusal, with its rule, into `docs/activity.json`; the dashboard shows those recorded refusals (it does not
+call `checkInvest` itself). Accounting invariant: `booked` equals the vault's USDC balance. The Foundry tests assert it
+after booking revenue, paying an expense, buying, selling, withdrawing retained profit, borrowing, repaying and a forced
+sale (10 tests), and `test_unsyncedRevenue_isNotAbsorbedByATrade` shows that unsynced revenue is never absorbed by a
+trade. It is not re-checked onchain after every action.
 
 ## How x402 is used
 
@@ -64,7 +69,9 @@ vault's USDC balance, and unsynced revenue is never absorbed by a trade.
 | Prices | **Real.** The keeper copies each round (id, answer, `updatedAt`) of Coinbase's Chainlink NAV feeds on Base mainnet to a mirror oracle on Sepolia, unchanged, so prices freeze at night, on weekends and during corporate actions exactly as on mainnet. |
 | Stock tokens | **Base's own standard.** Five B20 Asset tokens (tNVDAc, tTSLAc, tAAPLc, tMSFTc, tGOOGLc, 8 decimals) created through the B20 factory precompile. They have no value, are not issued by Coinbase, and give no shareholder rights. Coinbase tokenized stocks exist only on Base mainnet. |
 | Research data | **Real.** Coinbase Tokenized Stocks API, mainnet NAV history, DexScreener pools. |
-| Payments | **Real x402** on Base Sepolia with Circle test USDC. |
+| Payments | **Real x402** on Base Sepolia with Circle test USDC, settled onchain by the public `x402.org` facilitator straight into the vault. |
+| Customer | **Our own scripted buyer.** Every paying customer so far is one buyer key we control ([`0x56255f1c…`](https://sepolia.basescan.org/address/0x56255f1cc1504CEA92adfDe83c7eec50EF218C74)), run inside each cycle by `agent/lib/buyer.mjs` with 20 test USDC from the Circle faucet. The revenue is real x402 settlement, but not from an outside customer. |
+| Research API | **Not public.** The seller (`agent/lib/seller.mjs`) listens on `127.0.0.1` only while a cycle runs; there is no public endpoint to call. |
 | Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. It accepts `buy` and `sell` only from the vault. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
 | Lender | **Disclosed simulation.** `CreditPool`, 10 % a year simple interest, seeded with test USDC. |
 | Price shocks | **Disclosed demo stress.** `pushSimulated` on a mirror oracle (owner only) emits `Simulated`. Every cycle the agent reads these events (and `SimulationCleared`) from the chain logs into `activity.json`, so the dashboard labels them "demo shock" even though the owner, not the agent, sent them. `scripts/shock.sh` targets the local fork by default and refuses the live testnet without `LIVE=1`; given a command it clears the shock when the command ends, otherwise it prints a loud warning with the clear command. |
@@ -101,7 +108,7 @@ Requirements: Foundry ≥ 1.9 (Base precompiles; `hardfork = "base:Denim"`), Nod
 ```bash
 forge test                                   # 75 tests on a Base Sepolia fork (B20 needs the live ActivationRegistry)
 (cd agent && npm ci --ignore-scripts && npm test)
-STRESS=1 NOTES_PER_CYCLE=5 scripts/fork-e2e.sh 3   # local fork: upgrade, 3 paid cycles, invoice -> borrow, shock -> deleverage
+STRESS=1 NOTES_PER_CYCLE=3 scripts/fork-e2e.sh 3   # local fork: upgrade, 3 paid cycles (0.75 USDC each, under the 1.00 cap), invoice -> borrow, shock -> deleverage
 node agent/run.mjs                           # one live cycle on Base Sepolia (keys: AGENT_KEY, BUYER_KEY, KEEPER_KEY or ~/.config files)
 python3 -m http.server -d docs               # dashboard
 ```
