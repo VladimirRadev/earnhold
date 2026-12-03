@@ -1,0 +1,142 @@
+# Earnhold
+
+**A research agent with a balance sheet.** Earnhold sells stock research for USDC over
+[x402](https://docs.base.org/build-on-base/accept-payments/charge-for-an-api). Every payment lands in an onchain vault
+that books it through a fixed waterfall: debt repayment, an operating reserve the agent can never invest, a share of
+the surplus that may buy tokenized stocks, and retained profit for the owner. The agent holds a key that can act only
+inside its owner's mandate, and when its reserve runs low it can borrow working capital against its own stocks.
+
+Built for Base "Stocks Maxxing", track **Agentic Stock Finance** (ideas 2.1 "agents that earn their stock treasury" and
+2.3 "stock-backed working capital for agents"). Runs on **Base Sepolia**.
+
+Live dashboard: `docs/index.html` (GitHub Pages). Everything below links to verifiable transactions.
+
+## The loop
+
+1. **Useful work.** A customer agent calls `GET /research/NVDA`. The server answers `402 Payment Required` with a
+   price of 0.25 USDC payable to the vault contract. The customer signs a USDC transfer authorization (EIP-3009); the
+   x402 facilitator settles it onchain, and the note is returned.
+2. **Revenue is booked.** Anyone can call `sync()`. New USDC is split in a fixed order:
+   1. a share (30 %) repays debt, if there is any;
+   2. the **operating reserve** is filled up to its target (1 USDC);
+   3. half of what is left becomes **investable**;
+   4. the rest is **retained** profit the owner may withdraw.
+3. **Costs come first.** The agent pays its compute bills with `payExpense`, only from the reserve, only to an
+   allowlisted payee, at most 1.00 USDC per UTC day.
+4. **Surplus buys stocks inside the mandate.** The agent ranks stocks by its research score and calls `invest`. The
+   vault checks every rule below and reverts with a named reason when one is broken. The agent first asks for a
+   full-size trade, records the refusal, and then sizes the trade down to what the rules allow.
+5. **Working capital on credit.** When the reserve falls below its floor (0.6 USDC), the agent borrows test USDC
+   against its stock holdings, at most up to the reserve target and 30 % loan-to-value (LTV). Borrowed money goes into
+   the reserve, never into stocks.
+6. **Reaction to a price drop.** Above 45 % LTV new purchases are refused and the agent sells just enough of its largest
+   holding to get back under the level; sale proceeds repay debt first. Above 60 % anyone may force such a sale.
+
+## Vault rules (enforced by `src/EarnholdVault.sol`)
+
+| Action | Rule (revert reason) |
+|---|---|
+| `invest` | owner attested non-US eligibility (`NOT_ATTESTED`); stock allowlisted (`NOT_ALLOWED`); at most `maxTradeUsdc` (`TRADE_CAP`); only from the investable bucket, so the reserve can never be invested (`RESERVE_PROTECTED`); price no older than 26 h, i.e. market open and feed not frozen (`STALE_PRICE`); the token issuer's B20 policies allow the vault to receive it (`POLICY`); not while LTV is above the deleverage level (`LTV_HIGH`); the stock stays at or under 40 % of the investment portfolio (`WEIGHT_CAP`); venue price within 1 % of NAV (`SLIPPAGE`) |
+| `payExpense` | allowlisted payee (`PAYEE`); only from the reserve (`RESERVE_EXCEEDED`); daily cap (`DAILY_CAP`) |
+| `borrow` | credit pool set (`NO_CREDIT`); reserve below its floor (`RESERVE_NOT_LOW`); not above the reserve target (`ABOVE_RESERVE_TARGET`); every held stock has a fresh price (`STALE_PRICE`); debt after the draw at most 30 % of stock value (`LTV`) |
+| `divest` | fresh price; within 1 % of NAV; proceeds repay debt first |
+| `repay` | only from the investable bucket (`INVESTABLE_EXCEEDED`) |
+| `forceDeleverage` (anyone) | LTV above 60 % (`NOT_LIQUIDATABLE`); every held stock has a fresh price, never against a frozen feed (`STALE_PRICE`); at most the debt's worth of stock (`FORCE_TOO_LARGE`) |
+
+`checkInvest(stock, amount)` returns the first rule a trade would break, so the agent and the dashboard can show a
+refusal before anything is sent. Accounting invariant, checked in the tests after every action: `booked` equals the
+vault's USDC balance, and unsynced revenue is never absorbed by a trade.
+
+## How x402 is used
+
+- Seller (`agent/lib/seller.mjs`): `@x402/express` middleware, scheme `exact`, network `eip155:84532`, asset Base
+  Sepolia USDC `0x036CbD53842c5426634e7929541eC2318f3dCF7e`, `payTo` = the vault contract. On Base Sepolia the public
+  facilitator `https://x402.org/facilitator` verifies and settles. A failed research request (4xx/5xx) is not settled.
+- Buyer (`agent/lib/buyer.mjs`): `@x402/fetch` with spend rules applied before anything is signed: only this network and
+  asset, only the vault as payee, at most 0.50 USDC per payment and 1.00 USDC per session.
+- Fork tests use an in-process facilitator (`x402Facilitator` + `registerExactEvmScheme`) so the same code path settles
+  on a local fork.
+
+## What is real and what is simulated
+
+| Part | Status |
+|---|---|
+| Prices | **Real.** The keeper copies each round (id, answer, `updatedAt`) of Coinbase's Chainlink NAV feeds on Base mainnet to a mirror oracle on Sepolia, unchanged, so prices freeze at night, on weekends and during corporate actions exactly as on mainnet. |
+| Stock tokens | **Base's own standard.** Five B20 Asset tokens (tNVDAc, tTSLAc, tAAPLc, tMSFTc, tGOOGLc, 8 decimals) created through the B20 factory precompile. They have no value, are not issued by Coinbase, and give no shareholder rights. Coinbase tokenized stocks exist only on Base mainnet. |
+| Research data | **Real.** Coinbase Tokenized Stocks API, mainnet NAV history, DexScreener pools. |
+| Payments | **Real x402** on Base Sepolia with Circle test USDC. |
+| Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
+| Lender | **Disclosed simulation.** `CreditPool`, 10 % a year simple interest, seeded with test USDC. |
+| Price shocks | **Disclosed demo stress.** `pushSimulated` on a mirror oracle (owner only) emits `Simulated` and is labelled on the dashboard. |
+
+## No US users
+
+The rules exclude projects that enable trading for US users, and Coinbase tokenized stocks are offered only outside
+the US. Earnhold:
+
+- offers **no trading to anyone**: customers buy research text; the only buyer of stock tokens is the agent's own vault;
+- has a **read-only** web page with no wallet connection;
+- refuses every purchase until the owner calls `attestEligibleNonUS()` (shown on the dashboard);
+- checks the token issuer's B20 `MINT_RECEIVER_POLICY` and `TRANSFER_RECEIVER_POLICY` through the PolicyRegistry
+  before every purchase, so issuer allowlists and blocklists apply;
+- labels every note "Educational research, not investment advice. Not for US persons." and launches no token.
+
+## Research (no LLM)
+
+`agent/lib/research.mjs` builds each note by fixed rules from free sources and separates facts (each with its source),
+assumptions and opinion. Score: NAV momentum ±2 % over the last 24 feed updates (±1), DEX price ±1 % away from NAV
+(∓1), a 50,000 USD liquidity guardrail, and a frozen-feed flag after 26 h. The note is hashed over its canonical JSON,
+so the same inputs give the same hash and a buyer can audit what was paid for.
+
+## Run it
+
+Requirements: Foundry ≥ 1.9 (Base precompiles; `hardfork = "base:Denim"`), Node 24.
+
+```bash
+forge test                                   # 75 tests on a Base Sepolia fork (B20 needs the live ActivationRegistry)
+(cd agent && npm ci --ignore-scripts && npm test)
+STRESS=1 NOTES_PER_CYCLE=5 scripts/fork-e2e.sh 3   # local fork: upgrade, 3 paid cycles, invoice -> borrow, shock -> deleverage
+node agent/run.mjs                           # one live cycle on Base Sepolia (keys: AGENT_KEY, BUYER_KEY or ~/.config files)
+python3 -m http.server -d docs               # dashboard
+```
+
+`.github/workflows/agent.yml` runs one cycle every 3 hours and publishes the dashboard with its history to GitHub Pages.
+
+## Contracts on Base Sepolia (chain 84532)
+
+| Contract | Address |
+|---|---|
+| EarnholdVault (agent treasury) | [`0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A`](https://sepolia.basescan.org/address/0xEe0E5c199455F01c67F80F658a5C17eF9c0acB8A) |
+| CreditPool (test lender, disclosed simulation) | [`0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8`](https://sepolia.basescan.org/address/0xF5EE05f9e44004BE3D7567b7C4aA8335dFd415e8) |
+| MockStockDesk (venue, disclosed simulation) | [`0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3`](https://sepolia.basescan.org/address/0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3) |
+| USDC (Circle, Base Sepolia) | [`0x036CbD53842c5426634e7929541eC2318f3dCF7e`](https://sepolia.basescan.org/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e) |
+| Agent key (keeper and treasurer) | [`0x1C051e9dA63f25AFB604db454B97B68B8F400732`](https://sepolia.basescan.org/address/0x1C051e9dA63f25AFB604db454B97B68B8F400732) |
+| Owner | [`0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031`](https://sepolia.basescan.org/address/0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031) |
+| Compute vendor (allowlisted payee) | [`0xe32Aa460A49D3634AC918D416DdCF95315082d25`](https://sepolia.basescan.org/address/0xe32Aa460A49D3634AC918D416DdCF95315082d25) |
+| Previous vault (before the credit line) | [`0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD`](https://sepolia.basescan.org/address/0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD) |
+
+| Stock | B20 mirror token | NAV mirror oracle | Coinbase mainnet token | Coinbase NAV feed (mainnet) |
+|---|---|---|---|---|
+| AAPL | [`tAAPLc`](https://sepolia.basescan.org/address/0xb2000000000000000000008b867af009CcA6843A) | [`0xcf6CF742…`](https://sepolia.basescan.org/address/0xcf6CF74224b9e970e655bBD55e4551e6Db76B333) | [`AAPLc`](https://basescan.org/address/0xb200000000000000000000C2e324d24d7eEcd1fb) | [`0x787f13dE…`](https://basescan.org/address/0x787f13dEa48Db0897CbCDD985de77809D837F988) |
+| GOOGL | [`tGOOGLc`](https://sepolia.basescan.org/address/0xb200000000000000000000E2fFbFEC0CA51049ce) | [`0x7D01D6B7…`](https://sepolia.basescan.org/address/0x7D01D6B71b35A5C9a354799c89d05d7B6774301d) | [`GOOGLc`](https://basescan.org/address/0xb2000000000000000000002D0BA3164cc74f58B7) | [`0x5bF49E0f…`](https://basescan.org/address/0x5bF49E0ffA937CE2FfF033c739aD7C634c4D34F2) |
+| MSFT | [`tMSFTc`](https://sepolia.basescan.org/address/0xB200000000000000000000cF9e8BdE95905378DB) | [`0x89C1cE48…`](https://sepolia.basescan.org/address/0x89C1cE4891217bFfa69f40B49Ac80a34401217a3) | [`MSFTc`](https://basescan.org/address/0xB200000000000000000000Ab99cFa739E253872B) | [`0xeB10A6c9…`](https://basescan.org/address/0xeB10A6c9aa7E537aEd766C08c35Dae35B321b18c) |
+| NVDA | [`tNVDAc`](https://sepolia.basescan.org/address/0xB200000000000000000000d42281C9112FAe15B5) | [`0xE9b8FaF0…`](https://sepolia.basescan.org/address/0xE9b8FaF0905C8920dd4111E110d16A5c73D51D3a) | [`NVDAc`](https://basescan.org/address/0xb20000000000000000000078ee7ce2fE4908108C) | [`0x04689a41…`](https://basescan.org/address/0x04689a41629776563E6822F76f2e57D148d28513) |
+| TSLA | [`tTSLAc`](https://sepolia.basescan.org/address/0xb2000000000000000000005140976c5ae9998f71) | [`0xFF9b8D26…`](https://sepolia.basescan.org/address/0xFF9b8D2655179359949d42183e1D6E7F47E4c436) | [`TSLAc`](https://basescan.org/address/0xb2000000000000000000001e800a7f5189430cD0) | [`0xFaf86918…`](https://basescan.org/address/0xFaf869185383a24F8cb00e27BdA6b63B9905DCb4) |
+
+## Builder Code
+
+Every agent transaction carries the Base Builder Code **`bc_nysnamt2`** (ERC-8021 data suffix, registered for the agent
+address through `api.base.dev`), e.g. ending `…62635f6e79736e616d74320b0080218021802180218021802180218021`.
+
+## Layout
+
+```
+src/        EarnholdVault, CreditPool, MockStockDesk, NavMirrorOracle, Interfaces
+test/       Foundry tests (fork of Base Sepolia)
+script/     Deploy.s.sol: run() full deployment, upgradeVault() new vault + credit pool
+agent/      research, x402 seller and buyer, keeper, treasurer, run.mjs (one cycle)
+docs/       dashboard (GitHub Pages) and activity.json (agent history)
+scripts/    fork-e2e.sh, shock.sh
+```
+
+Not financial advice. Testnet only; the test tokens have no value.

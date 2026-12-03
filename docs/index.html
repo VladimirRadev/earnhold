@@ -115,7 +115,9 @@ const ago = (sec) => sec < 3600 ? `${Math.round(sec / 60)} min` : `${(sec / 3600
 
 const vaultAbi = parseAbi([
   'function buckets() view returns (uint256,uint256,uint256,uint256)',
-  'function mandate() view returns ((uint128 reserveTarget,uint16 repayShareBps,uint16 investShareBps,uint128 maxTradeUsdc,uint16 maxSlippageBps,uint32 maxOracleAge,uint128 dailyExpenseCap))',
+  'function mandate() view returns ((uint128 reserveTarget,uint128 reserveFloor,uint16 repayShareBps,uint16 investShareBps,uint128 maxTradeUsdc,uint16 maxSlippageBps,uint32 maxOracleAge,uint128 dailyExpenseCap,uint16 maxBorrowLtvBps,uint16 deleverageLtvBps,uint16 liquidationLtvBps))',
+  'function ltvBps() view returns (uint256)',
+  'function collateralValue() view returns (uint256)',
   'function holding(address) view returns (uint256 units,uint256 shareUnits,uint256 valueUsdc,uint256 weightBps,uint16 maxWeightBps,uint256 priceUpdatedAt)',
   'function portfolioValue() view returns (uint256)',
   'function attested() view returns (bool)',
@@ -140,10 +142,10 @@ async function render(act) {
   const latestResearch = act.cycles.at(-1)?.research ?? []
 
   let live = true
-  let buckets, mandate, attested, attestedAt, portfolio, holdings, navs
+  let buckets, mandate, attested, attestedAt, portfolio, ltv, holdings, navs
   try {
-    ;[buckets, mandate, attested, attestedAt, portfolio] = await Promise.all(
-      ['buckets', 'mandate', 'attested', 'attestedAt', 'portfolioValue'].map((functionName) => pub.readContract({ ...V, functionName })))
+    ;[buckets, mandate, attested, attestedAt, portfolio, ltv] = await Promise.all(
+      ['buckets', 'mandate', 'attested', 'attestedAt', 'portfolioValue', 'ltvBps'].map((functionName) => pub.readContract({ ...V, functionName })))
     holdings = await Promise.all(tickers.map((t) => pub.readContract({ ...V, functionName: 'holding', args: [C.stocks[t].token] })))
     navs = await Promise.all(tickers.map((t) => Promise.all([
       pub.readContract({ address: C.stocks[t].oracle, abi: oracleAbi, functionName: 'latestRoundData' }),
@@ -162,7 +164,7 @@ async function render(act) {
     ['Investable', b[1], 'surplus share waiting to buy stocks'],
     ['Stocks at NAV', stockValue, `${tickers.length} B20 mirrors`],
     ['Retained profit', b[2], "owner's share of the surplus"],
-    ['Debt', b[3], 'repaid first from new revenue'],
+    ['Debt', b[3], live ? `LTV ${ltv > 10n ** 18n ? '∞' : (Number(ltv) / 100).toFixed(1)} % · borrow ≤ ${mandate.maxBorrowLtvBps / 100} %, sell above ${mandate.deleverageLtvBps / 100} %, forced above ${mandate.liquidationLtvBps / 100} %` : 'repaid first from new revenue'],
   ]
   $('buckets').innerHTML = cards.map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${usd(v)}</div><div class="s">${s}</div></div>`).join('')
     + (live ? '' : '<div class="card"><div class="k">Note</div><div class="s">Live chain read failed; showing the agent\'s last snapshot.</div></div>')
@@ -182,6 +184,8 @@ async function render(act) {
       ['Max price vs NAV', `${m.maxSlippageBps / 100} %`],
       ['Stale price refusal', `no trade on a price older than ${m.maxOracleAge / 3600} h`],
       ['Daily expense cap', `${usd(u6(m.dailyExpenseCap))}, only to allowlisted payees, only from the reserve`],
+      ['Credit line', `borrow only when the reserve is below ${usd(u6(m.reserveFloor))}, only up to the ${usd(u6(m.reserveTarget))} target, only up to ${m.maxBorrowLtvBps / 100} % of the stocks' value, never on a frozen price; no new purchases above ${m.deleverageLtvBps / 100} %; anyone may force a sale that repays debt above ${m.liquidationLtvBps / 100} %`],
+      ['Credit pool', C.creditPool ? `${addr(C.creditPool)} (test lender, 10 % a year, disclosed simulation)` : 'none'],
       ['Issuer policy', 'checked on every purchase through the B20 PolicyRegistry'],
       ['Vault', addr(C.vault)], ['Agent key', addr(C.agent)], ['Owner', addr(C.owner)],
     ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
@@ -211,7 +215,9 @@ async function render(act) {
   const say = ({ d }) => {
     if (d.type === 'Refused') return `<span class="tag refused">refused</span>${esc(d.action)}: rule <b>${esc(d.rule)}</b>`
     if (d.type === 'Invested') return `<span class="tag invested">invested</span>${esc(d.usdc)} USDC in ${esc(d.ticker)} (research score +${d.score}, note <span class="mono">${short(d.noteHash)}</span>)`
-    if (d.type === 'Expense') return `<span class="tag">expense</span>paid ${esc(d.usdc)} USDC compute bill from the reserve`
+    if (d.type === 'Expense') return `<span class="tag">expense</span>paid ${esc(d.usdc)} USDC ${esc(d.memo ?? 'compute')} bill from the reserve`
+    if (d.type === 'Borrowed') return `<span class="tag">borrowed</span>${esc(d.usdc)} USDC against the stocks: ${esc(d.reason)}`
+    if (d.type === 'Deleveraged') return `<span class="tag refused">deleveraged</span>sold ${esc(d.ticker)} for ${esc(d.usdc)} USDC to repay debt: ${esc(d.reason)}`
     if (d.type === 'Hold') return `<span class="tag">hold</span>${esc(d.reason)}`
     if (d.type === 'Skip') return `<span class="tag">skip</span>${esc(d.ticker)}: ${esc(d.reason)}`
     if (d.type === 'SaleStopped') return `<span class="tag refused">customer stopped</span>${esc(d.reason)}`
@@ -228,7 +234,8 @@ async function render(act) {
       case 'RevenueBooked': return `<span class="tag">booked</span>${usd(u6(a.amount))}: repay ${u6(a.toRepay)} · reserve ${u6(a.toReserve)} · investable ${u6(a.toInvestable)} · retained ${u6(a.toRetained)}`
       case 'ExpensePaid': return `<span class="tag">expense</span>${usd(u6(a.usdc))} to ${addr(a.payee)} (${esc(a.memo)})`
       case 'Invested': return `<span class="tag invested">bought</span>${usd(u6(a.usdcIn))} of t${nameOf[a.stock.toLowerCase()] ?? '?'}c at NAV ${(Number(a.navPrice) / 1e8).toFixed(2)}`
-      case 'Divested': return `<span class="tag">sold</span>t${nameOf[a.stock.toLowerCase()] ?? '?'}c for ${usd(u6(a.usdcOut))}`
+      case 'Divested': return `<span class="tag${a.forced ? ' refused' : ''}">${a.forced ? 'forced sale' : 'sold'}</span>t${nameOf[a.stock.toLowerCase()] ?? '?'}c for ${usd(u6(a.usdcOut))} at NAV ${(Number(a.navPrice) / 1e8).toFixed(2)}`
+      case 'Borrowed': return `<span class="tag">borrowed</span>${usd(u6(a.usdc))} into the reserve, LTV after ${(Number(a.ltvBpsAfter) / 100).toFixed(1)} %`
       case 'Repaid': return `<span class="tag">repaid</span>${usd(u6(a.usdc))} (${esc(a.source)})`
       case 'Mirrored': return `<span class="tag">price</span>${nameOf[e.contract.toLowerCase()] ?? ''} NAV ${(Number(a.answer) / 1e8).toFixed(2)} copied from Base mainnet`
       case 'Simulated': return `<span class="tag refused">demo shock</span>${nameOf[e.contract.toLowerCase()] ?? ''} test price set to ${(Number(a.answer) / 1e8).toFixed(2)} (flagged)`
