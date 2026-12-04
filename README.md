@@ -75,8 +75,9 @@ trade. It is not re-checked onchain after every action.
 | Research data | **Real.** Coinbase Tokenized Stocks API, mainnet NAV history, DexScreener pools. |
 | Payments | **Real x402** on Base Sepolia with Circle test USDC, settled onchain straight into the vault by the seller's in-process x402 facilitator (the agent key pays the gas). |
 | Customer | **Our own scripted buyer.** Every paying customer so far is one buyer key we control ([`0x56255f1c…`](https://sepolia.basescan.org/address/0x56255f1cc1504CEA92adfDe83c7eec50EF218C74)), run inside each cycle by `agent/lib/buyer.mjs` with 20 test USDC from the Circle faucet. The revenue is real x402 settlement, but not from an outside customer. |
+| Compute bills | **Demo cost.** The 0.02 USDC bill per note and the allowlisted "compute vendor" that receives it are ours: the vendor address is our own key, not a real supplier. The bills show the expense rules (reserve only, allowlisted payee, daily cap) at work. |
 | Research API | **Not public.** The seller (`agent/lib/seller.mjs`) listens on `127.0.0.1` only while a cycle runs; there is no public endpoint to call. |
-| Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. It accepts `buy` and `sell` only from the vault. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
+| Trading venue | **Disclosed simulation.** `MockStockDesk` mints and burns mirror units at NAV ± 0.30 % and refuses to trade on a stale price. It accepts `buy` and `sell` only from the vault. Its owner (our deployer key) can still move the desk's USDC out with `withdraw`; that has never been used. A mainnet adapter would implement the same `IStockVenue` interface against a DEX. |
 | Lender | **Disclosed simulation.** `CreditPool`, 10 % a year simple interest, credit limit 5 USDC for the vault. Its only money is 2 test USDC that we moved from our own buyer key on 3 Dec ([tx](https://sepolia.basescan.org/tx/0xc695f90b0750aeafb32bc2f73ebd131710aaba9c3eb182820a667e59463c8588)); it is not an outside lender. |
 | Price shocks | **Disclosed demo stress.** `pushSimulated` on a mirror oracle (owner only) emits `Simulated`. Every cycle the agent reads these events (and `SimulationCleared`) from the chain logs into `activity.json`, so the dashboard labels them "demo shock" even though the owner, not the agent, sent them. `scripts/shock.sh` targets the local fork by default and refuses the live testnet without `LIVE=1`; given a command it clears the shock when the command ends, otherwise it prints a loud warning with the clear command. |
 
@@ -141,6 +142,11 @@ at 2 USDC.
 
 ## Budget: running until judging
 
+**Weekends.** The Coinbase NAV feeds stop moving when the market is closed, and the vault treats a price older than
+26 hours as a closed market. Each stock therefore goes stale 26 hours after its last Friday round (some time between
+Saturday evening and Sunday morning, Sofia time) and stays stale until its feed moves again on Monday (by the US open,
+16:30 Sofia). In that window the agent cannot buy, borrow or sell stock. Customers can still buy notes, and revenue is still booked and split.
+
 Submissions close on 13 Dec 2026 at 01:59 Sofia time (12 Dec, 23:59 UTC); the agent should keep running past that.
 
 - **Test USDC.** The buyer key received 20 test USDC from the Circle faucet and moved 2 of them into the credit pool. One note costs 0.25 USDC and each scheduled
@@ -167,7 +173,7 @@ Submissions close on 13 Dec 2026 at 01:59 Sofia time (12 Dec, 23:59 UTC); the ag
 | Agent key (treasurer: books revenue, pays bills, invests, borrows, sells) | [`0x1C051e9dA63f25AFB604db454B97B68B8F400732`](https://sepolia.basescan.org/address/0x1C051e9dA63f25AFB604db454B97B68B8F400732) |
 | Keeper key (copies prices only; cannot move money) | [`0x7c1471eb6e3B0bF8Af70345A138D2632aF4aaf59`](https://sepolia.basescan.org/address/0x7c1471eb6e3B0bF8Af70345A138D2632aF4aaf59) |
 | Owner | [`0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031`](https://sepolia.basescan.org/address/0xc853578fA3c79fe989Fa1d3bF111bB5D3d91D031) |
-| Compute vendor (allowlisted payee) | [`0xe32Aa460A49D3634AC918D416DdCF95315082d25`](https://sepolia.basescan.org/address/0xe32Aa460A49D3634AC918D416DdCF95315082d25) |
+| Compute vendor (allowlisted payee; our own key) | [`0xe32Aa460A49D3634AC918D416DdCF95315082d25`](https://sepolia.basescan.org/address/0xe32Aa460A49D3634AC918D416DdCF95315082d25) |
 | Replaced desk (no mint or burn role left: cannot trade) | [`0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3`](https://sepolia.basescan.org/address/0x63433cfaE28427653EA21754Fa1eA8FB5AA0D1e3) |
 | Replaced vault (unused: empty, no credit line) | [`0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD`](https://sepolia.basescan.org/address/0x5E6Cb14c169686EFab7F6B982925dFef6650D2fD) |
 

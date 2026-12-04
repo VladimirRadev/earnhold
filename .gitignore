@@ -1,7 +1,7 @@
 out/
 cache/
 broadcast/*/31337/
-node_modules/
+node_modules
 .env
 *.key
 graphify-out/
