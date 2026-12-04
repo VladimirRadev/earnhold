@@ -3,6 +3,7 @@
 # the submission deadline (13 Dec 2026, 01:59 Sofia); see "Budget" in the README.
 # The history (activity.json) is carried forward from the last published Pages site, so cycles add no commits.
 # Secrets: AGENT_KEY, BUYER_KEY, KEEPER_KEY (testnet throwaway keys only).
+# x402 payments settle in-process (the agent key pays the gas); set FACILITATOR to a URL to use a public facilitator.
 name: earnhold-agent
 on:
   schedule:
