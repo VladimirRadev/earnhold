@@ -10,7 +10,8 @@ Built for Base "Stocks Maxxing", track **Agentic Stock Finance** (ideas 2.1 "age
 2.3 "stock-backed working capital for agents"). Runs on **Base Sepolia**.
 
 Live dashboard: **https://vladimirradev.github.io/earnhold/** (GitHub Pages, published by the agent workflow from
-`docs/index.html`). Everything below links to verifiable transactions.
+`docs/index.html`). Demo video (2:00): **https://youtu.be/8p9rrsCizj4**. Everything below links to verifiable
+transactions.
 
 ## The loop
 
