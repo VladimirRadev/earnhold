@@ -27,7 +27,9 @@
   .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
   .card .k { color: var(--muted); font-size: 13px; }
-  .card .v { font-size: 24px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .card .v { font-size: 22px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #record .v { font-size: 30px; color: var(--accent); }
+  .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 14px; font-weight: 600; }
   .card .s { color: var(--muted); font-size: 12px; margin-top: 4px; }
   .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; }
   .flow span.step { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
@@ -38,6 +40,7 @@
   th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
   tr:last-child td { border-bottom: 0; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.wrap { white-space: normal; min-width: 160px; }
   .bar { position: relative; width: 120px; height: 8px; background: var(--line); border-radius: 4px; display: inline-block; vertical-align: middle; }
   .bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; }
   .bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
@@ -65,9 +68,13 @@
     <h1>Earnhold</h1>
     <p>A research agent with a balance sheet. It sells stock research for USDC over x402, books every payment through a fixed waterfall onchain, keeps a reserve it can never invest, and buys tokenized stocks only inside its owner's mandate.</p>
     <div class="badges"><span class="badge">Base Sepolia testnet</span><span class="badge">B20 stock mirrors priced by Coinbase mainnet NAV feeds</span><span class="badge" id="updated">loading…</span></div>
+    <div class="links"><a href="https://github.com/VladimirRadev/earnhold" target="_blank" rel="noopener">Code and README</a><a href="https://github.com/VladimirRadev/earnhold#what-is-real-and-what-is-simulated" target="_blank" rel="noopener">What is real, what is simulated</a></div>
   </header>
 
   <div class="notice">Read-only page: no wallet connection and no trading for anyone. Earnhold's own treasury is the only buyer of stock tokens (the desk contract accepts trades only from the vault); customers buy research text. Research is educational, not investment advice, and not for US persons. The test tokens have no value, are not issued by Coinbase and give no shareholder rights. The stock desk is a disclosed simulation that trades at the mirrored NAV.</div>
+
+  <h2>Track record (from the agent's log, every entry links to Basescan below)</h2>
+  <div class="grid" id="record"></div>
 
   <h2>Balance sheet</h2>
   <div class="grid" id="buckets"></div>
@@ -141,6 +148,18 @@ async function render(act) {
   const tickers = Object.keys(C.stocks)
   const latestResearch = act.cycles.at(-1)?.research ?? []
 
+  // Track record: counted from activity.json, the same log the feeds below link to Basescan.
+  const paid = act.events.filter((e) => e.type === 'Payment')
+  const refused = act.cycles.flatMap((c) => c.decisions ?? []).filter((d) => d.type === 'Refused')
+  const record = [
+    ['Research notes sold', paid.length, 'paid over x402 (buyer: our disclosed test key)'],
+    ['Earned', usd(paid.reduce((s, e) => s + Number(e.data.usdc), 0)), 'test USDC settled into the vault'],
+    ['Agent cycles', act.cycles.length, `since ${when(act.cycles[0]?.at ?? act.updatedAt)}; scheduled every 6 h on GitHub Actions`],
+    ['Trades refused by the vault', refused.length, 'agent sized down and recorded the rule'],
+    ['Onchain transactions logged', new Set(act.events.map((e) => e.tx)).size, 'vault, desk, credit pool and price mirrors'],
+  ]
+  $('record').innerHTML = record.map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')
+
   let live = true
   let buckets, mandate, attested, attestedAt, portfolio, ltv, holdings, navs
   try {
@@ -204,7 +223,7 @@ async function render(act) {
         <td class="${fresh ? 'ok' : 'warn'}">${ago(age)}${fresh ? '' : ' · market closed'}</td>
         <td class="num">${usd(u6(value))}</td>
         <td><span class="bar"><i style="width:${Math.min(w, 100)}%"></i><b style="left:${c}%"></b></span> ${w.toFixed(1)} % / ${c} %</td>
-        <td>${r ? `${r.score > 0 ? '+' : ''}${r.score} ${esc(r.label)}` : '–'}</td></tr>`
+        <td class="wrap">${r ? `${r.score > 0 ? '+' : ''}${r.score} ${esc(r.label)}` : '–'}</td></tr>`
     }).join('')
   } else {
     $('holdings').innerHTML = '<tr><td colspan="8" class="empty">Live chain read failed.</td></tr>'
