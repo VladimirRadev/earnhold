@@ -10,8 +10,25 @@ Built for Base "Stocks Maxxing", track **Agentic Stock Finance** (ideas 2.1 "age
 2.3 "stock-backed working capital for agents"). Runs on **Base Sepolia**.
 
 Live dashboard: **https://vladimirradev.github.io/earnhold/** (GitHub Pages, published by the agent workflow from
-`docs/index.html`). Demo video (2:00): **https://youtu.be/8p9rrsCizj4**. Everything below links to verifiable
-transactions.
+`docs/index.html`). Demo video (1:58, narrated): **https://youtu.be/23VSzzLUgNU** (first version, 2:00: https://youtu.be/8p9rrsCizj4).
+Everything below links to verifiable transactions.
+
+## For judges: the two-minute tour
+
+- **Watch** the demo video: https://youtu.be/23VSzzLUgNU
+- **See it live:** https://vladimirradev.github.io/earnhold/ shows the track record, the balance sheet read from the
+  vault, every agent decision, and every transaction with its Basescan link.
+- **Track record on 9 Dec 2026, 19:58 UTC:** 19 research notes sold over x402 (4.75 test USDC settled into
+  the vault), 20 agent cycles, 4 purchases refused by the vault and resized, 108 onchain transactions logged. The buyer is
+  our own disclosed test key. The dashboard counts the same numbers live from the agent's log.
+- **Each mechanism once on Basescan:** [x402 sale](https://sepolia.basescan.org/tx/0x9d84a392eab363a36ea069e8212dfaf0cf13afab80075a68b8a7dc54cb913496),
+  [waterfall split](https://sepolia.basescan.org/tx/0x4c179099badfeb8a0439a924f1a87e996672689d4791b1b2655bd4404076f190),
+  [purchase after a `WEIGHT_CAP` refusal](https://sepolia.basescan.org/tx/0x247a4f0d83d2e11418085a256bab76d260cda188c212aab24609498f6d3a0713),
+  [borrow against stocks](https://sepolia.basescan.org/tx/0x5a2f381d47a0620d4daf3e8fccab15d675e1bd5fcb6984883f13840b0dedf6f4),
+  [deleverage after a disclosed −40 % shock](https://sepolia.basescan.org/tx/0xe9f66ce4fb3526df5cd7890024e1cc5b66182f51e5413647895e58c3d1a302f1).
+- **Track fit (Agentic Stock Finance):** idea 2.1, an agent that earns its stock treasury over x402, and idea 2.3,
+  stock-backed working capital for an agent.
+- **What is simulated:** the customer, the stock desk and the lender (see the table below). Testnet only.
 
 ## The loop
 
@@ -112,7 +129,7 @@ so the same inputs give the same hash and a buyer can audit what was paid for.
 Requirements: Foundry ≥ 1.9 (Base precompiles; `hardfork = "base:Denim"`), Node 24.
 
 ```bash
-forge test                                   # 75 tests on a Base Sepolia fork (B20 needs the live ActivationRegistry)
+forge test                                   # 76 tests on a Base Sepolia fork (B20 needs the live ActivationRegistry)
 (cd agent && npm ci --ignore-scripts && npm test)
 STRESS=1 NOTES_PER_CYCLE=3 scripts/fork-e2e.sh 3   # local fork: upgrade, 3 paid cycles (0.75 USDC each, under the 1.00 cap), invoice -> borrow, shock -> deleverage
 node agent/run.mjs                           # one live cycle on Base Sepolia (keys: AGENT_KEY, BUYER_KEY, KEEPER_KEY or ~/.config files)
